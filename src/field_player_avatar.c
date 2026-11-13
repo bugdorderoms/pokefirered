@@ -4,6 +4,7 @@
 #include "dexnav.h"
 #include "event_data.h"
 #include "event_object_movement.h"
+#include "event_object_special_animations.h"
 #include "event_scripts.h"
 #include "evolution.h"
 #include "fieldmap.h"
@@ -22,6 +23,7 @@
 #include "script.h"
 #include "wild_encounter.h"
 #include "constants/abilities.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/songs.h"
@@ -104,23 +106,6 @@ static bool32 PlayerAvatar_SecretBaseMatSpinStep3(struct Task * task, struct Obj
 static void CreateStopSurfingTask(u32 direction);
 static void Task_StopSurfingInit(u32 taskId);
 static void Task_WaitStopSurfing(u32 taskId);
-static void Task_Fishing(u32 taskId);
-static bool32 Fishing1(struct Task * task);
-static bool32 Fishing2(struct Task * task);
-static bool32 Fishing3(struct Task * task);
-static bool32 Fishing4(struct Task * task);
-static bool32 Fishing5(struct Task * task);
-static bool32 Fishing6(struct Task * task);
-static bool32 Fishing7(struct Task * task);
-static bool32 Fishing8(struct Task * task);
-static bool32 Fishing9(struct Task * task);
-static bool32 Fishing10(struct Task * task);
-static bool32 Fishing11(struct Task * task);
-static bool32 Fishing12(struct Task * task);
-static bool32 Fishing13(struct Task * task);
-static bool32 Fishing14(struct Task * task);
-static bool32 Fishing15(struct Task * task);
-static bool32 Fishing16(struct Task * task);
 static void Task_TeleportWarpOutPlayerAnim(u32 taskId);
 static void Task_TeleportWarpInPlayerAnim(u32 taskId);
 static u32 TeleportAnim_RotatePlayer(struct ObjectEvent * object, s16 *timer);
@@ -1256,20 +1241,18 @@ void StopPlayerAvatar(void)
 // PLAYER AVATAR GFX //
 ///////////////////////
 
-static const u8 sPlayerAvatarGfxIds[][GENDER_COUNT] = {
+static const u16 sPlayerAvatarGfxIds[][GENDER_COUNT] = {
     [PLAYER_AVATAR_GFX_NORMAL]         = {OBJ_EVENT_GFX_RED_NORMAL,     OBJ_EVENT_GFX_GREEN_NORMAL},
     [PLAYER_AVATAR_GFX_BIKE]           = {OBJ_EVENT_GFX_RED_BIKE,       OBJ_EVENT_GFX_GREEN_BIKE},
     [PLAYER_AVATAR_GFX_RIDE]           = {OBJ_EVENT_GFX_RED_SURF,       OBJ_EVENT_GFX_GREEN_SURF},
-    [PLAYER_AVATAR_GFX_FIELD_MOVE]     = {OBJ_EVENT_GFX_RED_FIELD_MOVE, OBJ_EVENT_GFX_GREEN_FIELD_MOVE},
     [PLAYER_AVATAR_GFX_FISH]           = {OBJ_EVENT_GFX_RED_FISH,       OBJ_EVENT_GFX_GREEN_FISH},
-    [PLAYER_AVATAR_GFX_VSSEEKER]       = {OBJ_EVENT_GFX_RED_VS_SEEKER,  OBJ_EVENT_GFX_GREEN_VS_SEEKER},
     [PLAYER_AVATAR_GFX_TAUROS_RIDE]    = {OBJ_EVENT_GFX_RED_TAUROS,     OBJ_EVENT_GFX_GREEN_TAUROS},
     [PLAYER_AVATAR_GFX_STOUTLAND_RIDE] = {OBJ_EVENT_GFX_RED_STOUTLAND,  OBJ_EVENT_GFX_GREEN_STOUTLAND},
     [PLAYER_AVATAR_GFX_MUDSDALE_RIDE]  = {OBJ_EVENT_GFX_RED_MUDSDALE,   OBJ_EVENT_GFX_GREEN_MUDSDALE},
     [PLAYER_AVATAR_GFX_MACHAMP_RIDE]   = {OBJ_EVENT_GFX_RED_MACHAMP,    OBJ_EVENT_GFX_GREEN_MACHAMP},
 };
 
-static const u8 sHoennLinkPartnerGfxIds[] = {
+static const u16 sHoennLinkPartnerGfxIds[] = {
     OBJ_EVENT_GFX_RS_BRENDAN,
     OBJ_EVENT_GFX_RS_MAY
 };
@@ -1427,38 +1410,6 @@ void SetPlayerInvisibility(bool32 invisible)
     
     if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
         gSprites[gObjectEvents[gPlayerAvatar.objectEventId].fieldEffectSpriteId].invisible = invisible;
-}
-
-void StartPlayerAvatarSummonMonForFieldMoveAnim(void)
-{
-    ObjectEventSetGraphicsId(&gObjectEvents[gPlayerAvatar.objectEventId], GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_FIELD_MOVE));
-    StartSpriteAnim(&gSprites[gPlayerAvatar.spriteId], ANIM_FIELD_MOVE);
-}
-
-static const u8 sPlayerAvatarVsSeekerBikeGfxIds[] = {
-    OBJ_EVENT_GFX_RED_VS_SEEKER_BIKE,
-    OBJ_EVENT_GFX_GREEN_VS_SEEKER_BIKE
-};
-
-static u32 GetPlayerAvatarVsSeekerGfxId(void)
-{
-    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
-        return sPlayerAvatarVsSeekerBikeGfxIds[gPlayerAvatar.gender];
-    else
-        return GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_VSSEEKER);
-}
-
-void StartPlayerAvatarVsSeekerAnim(void)
-{
-    ObjectEventSetGraphicsId(&gObjectEvents[gPlayerAvatar.objectEventId], GetPlayerAvatarVsSeekerGfxId());
-    StartSpriteAnim(&gSprites[gPlayerAvatar.spriteId], ANIM_VS_SEEKER);
-}
-
-void StartPlayerAvatarFishAnim(u32 direction)
-{
-    struct ObjectEvent *objectEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
-    ObjectEventSetGraphicsId(objectEvent, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_FISH));
-    StartSpriteAnim(&gSprites[objectEvent->spriteId], GetFishingDirectionAnimNum(objectEvent->facingDirection));
 }
 
 // Stubbed from R/S
@@ -1675,6 +1626,16 @@ static bool32 PlayerAvatar_SecretBaseMatSpinStep3(struct Task *task, struct Obje
     return FALSE;
 }
 
+#define tState data[0]
+#define tRotationTimer data[1]
+#define tDeltaY data[2]
+#define tYdeflection data[3]
+#define tYpos data[4]
+#define tFinalFacingDirection data[5]
+#define tPriority data[6]
+#define tSubpriority data[7]
+#define tLandingDelay data[8]
+
 /////////////////////////
 // PLAYER STOP SURFING //
 /////////////////////////
@@ -1735,387 +1696,25 @@ static void Task_WaitStopSurfing(u32 taskId)
     }
 }
 
-////////////////////
-// PLAYER FISHING //
-////////////////////
-
-static bool32 (*const sFishingStateFuncs[])(struct Task *) =
-{
-    Fishing1,
-    Fishing2,
-    Fishing3,
-    Fishing4,
-    Fishing5,
-    Fishing6,
-    Fishing7,
-    Fishing8,
-    Fishing9,
-    Fishing10,
-    Fishing11,
-    Fishing12,
-    Fishing13,
-    Fishing14,
-    Fishing15,
-    Fishing16,
-};
-
-#define tStep              data[0]
-#define tFrameCounter      data[1]
-#define tNumDots           data[2]
-#define tDotsRequired      data[3]
-#define tRoundsPlayed      data[12]
-#define tMinRoundsRequired data[13]
-#define tPlayerGfxId       data[14]
-#define tFishingRod        data[15]
-
-#define FISHING_START_ROUND 3
-#define FISHING_GOT_BITE 6
-#define FISHING_ON_HOOK 9
-#define FISHING_NO_BITE 11
-#define FISHING_GOT_AWAY 12
-#define FISHING_SHOW_RESULT 13
+/////////////////////
+// PLAYER FLISHING //
+/////////////////////
 
 void StartFishing(u32 rod)
 {
-    u32 taskId = CreateTask(Task_Fishing, 0xFF);
-    gTasks[taskId].tFishingRod = rod;
-    Task_Fishing(taskId);
-}
-
-static void Task_Fishing(u32 taskId)
-{
-    while (sFishingStateFuncs[gTasks[taskId].tStep](&gTasks[taskId]));
-}
-
-static bool32 Fishing1(struct Task *task)
-{
+    struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
+    s16 animArgs[2] = {rod, playerObjEvent->graphicsId};
+    
     ScriptContext2_Enable();
     gPlayerAvatar.preventStep = TRUE;
-    task->tStep++;
-    return FALSE;
-}
-
-static bool32 Fishing2(struct Task *task)
-{
-    struct ObjectEvent *playerObjEvent;
-    const s16 arr1[] = {1, 1, 1};
-    const s16 arr2[] = {1, 3, 6};
-
-    task->tRoundsPlayed = 0;
-    task->tMinRoundsRequired = arr1[task->tFishingRod] + Random() % arr2[task->tFishingRod];
-    task->tPlayerGfxId = gObjectEvents[gPlayerAvatar.objectEventId].graphicsId;
     
-    playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
     ObjectEventClearHeldMovementIfActive(playerObjEvent);
-    playerObjEvent->enableAnim = 1;
-    StartPlayerAvatarFishAnim(playerObjEvent->facingDirection);
-    task->tStep++;
     
-    return FALSE;
+    ObjectEventSetGraphicsId(playerObjEvent, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_FISH));
+    StartObjectEventSpecialAnimation(playerObjEvent, GetFishingDirectionAnimNum(playerObjEvent->facingDirection), gObjectEventAnimTable_PlayerFishing);
+    SetObjectEventAnimArgs(playerObjEvent, 0, animArgs, sizeof(animArgs));
+    ObjectEventSetHeldMovement(playerObjEvent, MOVEMENT_ACTION_START_SPECIAL_ANIM);
 }
-
-static void AlignFishingAnimationFrames(struct Sprite * playerSprite)
-{
-    u32 animCmdIndex, animType;
-
-    AnimateSprite(playerSprite);
-    
-    playerSprite->x2 = 0;
-    playerSprite->y2 = 0;
-    
-    animCmdIndex = playerSprite->animCmdIndex;
-    
-    if (playerSprite->anims[playerSprite->animNum][animCmdIndex].type == -1)
-        animCmdIndex--;
-    else
-    {
-        playerSprite->animDelayCounter++;
-        
-        if (playerSprite->anims[playerSprite->animNum][animCmdIndex].type == -1)
-            animCmdIndex--;
-    }
-    animType = playerSprite->anims[playerSprite->animNum][animCmdIndex].type;
-    
-    if (animType == 1 || animType == 2 || animType == 3)
-    {
-        playerSprite->x2 = 8;
-        
-        if (GetPlayerFacingDirection() == 3)
-            playerSprite->x2 = -8;
-    }
-    
-    if (animType == 5)
-        playerSprite->y2 = -8;
-    else if (animType == 10 || animType == 11)
-        playerSprite->y2 = 8;
-    
-    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
-        SetSurfBlob_PlayerOffset(gObjectEvents[gPlayerAvatar.objectEventId].fieldEffectSpriteId, 1, playerSprite->y2);
-}
-
-static bool32 Fishing3(struct Task *task)
-{
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-
-    // Wait one second
-    if (++task->tFrameCounter >= 60)
-        task->tStep++;
-    
-    return FALSE;
-}
-
-static bool32 Fishing4(struct Task *task)
-{
-    u32 randVal;
-
-    LoadMessageBoxAndFrameGfx(0, TRUE);
-    
-    task->tStep++;
-    task->tFrameCounter = 0;
-    task->tNumDots = 0;
-    randVal = Random() % 10;
-    task->tDotsRequired = randVal + 1;
-    
-    if (task->tRoundsPlayed == 0)
-        task->tDotsRequired = randVal + 4;
-    
-    if (task->tDotsRequired >= 10)
-        task->tDotsRequired = 10;
-    
-    return TRUE;
-}
-
-// Play a round of the dot game
-static bool32 Fishing5(struct Task *task)
-{
-    static const u8 dot[] = _("·");
-
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-
-    if (++task->tFrameCounter >= 20)
-    {
-        task->tFrameCounter = 0;
-        
-        if (task->tNumDots >= task->tDotsRequired)
-        {
-            task->tStep++;
-            if (task->tRoundsPlayed != 0)
-                task->tStep++;
-            
-            task->tRoundsPlayed++;
-        }
-        else
-        {
-            AddTextPrinterParameterized(0, 2, dot, task->tNumDots * 12, 1, 0, NULL);
-            task->tNumDots++;
-        }
-    }
-    return FALSE;
-}
-
-// Determine if fish bites
-static bool32 DoesFishingBiteOccours(void)
-{    
-    if (IsMonValidSpecies(&gPlayerParty[0]))
-    {
-        switch (GetMonAbility(&gPlayerParty[0]))
-        {
-            case ABILITY_SUCTION_CUPS:
-            case ABILITY_STICKY_HOLD:
-                return !RandomPercentage(RNG_ABILITY_FISHING_INFLUENCE, 15);
-        }
-    }
-    return RandomPercentage(RNG_FISHING, 50);
-}
-
-static bool32 Fishing6(struct Task *task)
-{
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-
-    if (!DoesCurrentMapHaveFishingMons() || !DoesFishingBiteOccours())
-        task->tStep = FISHING_NO_BITE;
-    else
-    {
-        StartSpriteAnim(&gSprites[gPlayerAvatar.spriteId], GetFishingBiteDirectionAnimNum(GetPlayerFacingDirection()));
-        task->tStep++;
-    }
-    return TRUE;
-}
-
-// Oh! A Bite!
-static bool32 Fishing7(struct Task *task)
-{
-    task->tStep += 3;
-    return FALSE;
-}
-
-// We have a bite. Now, wait for the player to press A, or the timer to expire.
-static bool32 Fishing8(struct Task *task)
-{
-    const s16 reelTimeouts[3] = {36, 33, 30};
-
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-
-    if (++task->tFrameCounter >= reelTimeouts[task->tFishingRod])
-        task->tStep = FISHING_GOT_AWAY;
-    else if (gMain.newKeys & A_BUTTON)
-        task->tStep++;
-    
-    return FALSE;
-}
-
-// Determine if we're going to play the dot game again
-static bool32 Fishing9(struct Task *task)
-{
-    const s16 arr[][2] =
-    {
-    {0, 0},
-    {40, 10},
-    {70, 30}
-    };
-
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-    
-    task->tStep++;
-    
-    if (task->tRoundsPlayed < task->tMinRoundsRequired)
-        task->tStep = FISHING_START_ROUND;
-    else if (task->tRoundsPlayed < 2)
-    {
-        // probability of having to play another round
-        if (arr[task->tFishingRod][task->tRoundsPlayed] > (Random() % 100))
-            task->tStep = FISHING_START_ROUND;
-    }
-    return FALSE;
-}
-
-static bool32 Fishing10(struct Task *task)
-{
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-    FillWindowPixelBuffer(0, PIXEL_FILL(1));
-    AddTextPrinterParameterized2(0, 2, COMPOUND_STRING("A Pokémon's on the hook!{PAUSE_UNTIL_PRESS}"), 1, 0, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
-    task->tStep++;
-    task->tFrameCounter = 0;
-    return FALSE;
-}
-
-static bool32 Fishing11(struct Task *task)
-{
-    if (task->tFrameCounter == 0)
-        AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-
-    RunTextPrinters();
-
-    if (task->tFrameCounter == 0)
-    {
-        if (!IsTextPrinterActive(0))
-        {
-            struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
-
-            ObjectEventSetGraphicsId(playerObjEvent, task->tPlayerGfxId);
-            ObjectEventTurn(playerObjEvent, playerObjEvent->movementDirection);
-            
-            if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
-                SetSurfBlob_PlayerOffset(gObjectEvents[gPlayerAvatar.objectEventId].fieldEffectSpriteId, 0, 0);
-            
-            gSprites[gPlayerAvatar.spriteId].x2 = 0;
-            gSprites[gPlayerAvatar.spriteId].y2 = 0;
-            ClearDialogWindowAndFrame(0, TRUE);
-            task->tFrameCounter++;
-            return FALSE;
-        }
-    }
-
-    if (task->tFrameCounter != 0)
-    {
-        gPlayerAvatar.preventStep = FALSE;
-        ScriptContext2_Disable();
-        FishingWildEncounter(task->tFishingRod);
-        DestroyTask(FindTaskIdByFunc(Task_Fishing));
-    }
-    return FALSE;
-}
-
-// Not even a nibble
-static bool32 Fishing12(struct Task *task)
-{
-    gChainFishingStreak = 0;
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-    StartSpriteAnim(&gSprites[gPlayerAvatar.spriteId], GetFishingNoCatchDirectionAnimNum(GetPlayerFacingDirection()));
-    FillWindowPixelBuffer(0, PIXEL_FILL(1));
-    AddTextPrinterParameterized2(0, 2, COMPOUND_STRING("Not even a nibble‥{PAUSE_UNTIL_PRESS}"), 1, NULL, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
-    task->tStep = FISHING_SHOW_RESULT;
-    return TRUE;
-}
-
-// It got away
-static bool32 Fishing13(struct Task *task)
-{
-    gChainFishingStreak = 0;
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-    StartSpriteAnim(&gSprites[gPlayerAvatar.spriteId], GetFishingNoCatchDirectionAnimNum(GetPlayerFacingDirection()));
-    AddTextPrinterParameterized2(0, 2, COMPOUND_STRING("It got away‥{PAUSE_UNTIL_PRESS}"), 1, NULL, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_WHITE, TEXT_COLOR_LIGHT_GRAY);
-    task->tStep++;
-    return TRUE;
-}
-
-// Wait one second
-static bool32 Fishing14(struct Task *task)
-{
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-    task->tStep++;
-    return FALSE;
-}
-
-static bool32 Fishing15(struct Task *task)
-{
-    AlignFishingAnimationFrames(&gSprites[gPlayerAvatar.spriteId]);
-    
-    if (gSprites[gPlayerAvatar.spriteId].animEnded)
-    {
-        struct ObjectEvent *playerObjEvent = &gObjectEvents[gPlayerAvatar.objectEventId];
-
-        ObjectEventSetGraphicsId(playerObjEvent, task->tPlayerGfxId);
-        ObjectEventTurn(playerObjEvent, playerObjEvent->movementDirection);
-        
-        if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
-            SetSurfBlob_PlayerOffset(gObjectEvents[gPlayerAvatar.objectEventId].fieldEffectSpriteId, 0, 0);
-        
-        gSprites[gPlayerAvatar.spriteId].x2 = 0;
-        gSprites[gPlayerAvatar.spriteId].y2 = 0;
-        task->tStep++;
-    }
-    return FALSE;
-}
-
-static bool32 Fishing16(struct Task *task)
-{
-    RunTextPrinters();
-    
-    if (!IsTextPrinterActive(0))
-    {
-        gPlayerAvatar.preventStep = FALSE;
-        ScriptContext2_Disable();
-        UnfreezeObjectEvents();
-        ClearDialogWindowAndFrame(0, TRUE);
-        DestroyTask(FindTaskIdByFunc(Task_Fishing));
-    }
-    return FALSE;
-}
-
-#undef tStep
-#undef tFrameCounter
-#undef tFishingRod
-
-#define tState data[0]
-#define tRotationTimer data[1]
-#define tDeltaY data[2]
-#define tYdeflection data[3]
-#define tYpos data[4]
-#define tFinalFacingDirection data[5]
-#define tPriority data[6]
-#define tSubpriority data[7]
-#define tLandingDelay data[8]
 
 ////////////////////////////
 // PLAYER TELEPORT EFFECT //

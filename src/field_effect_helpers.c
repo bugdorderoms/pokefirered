@@ -2,6 +2,7 @@
 #include "event_object_movement.h"
 #include "fieldmap.h"
 #include "field_effect.h"
+#include "field_effect_helpers.h"
 #include "field_fadetransition.h"
 #include "field_player_avatar.h"
 #include "field_weather.h"
@@ -411,8 +412,8 @@ void ShowWarpArrowSprite(u32 spriteId, u32 direction, s16 x, s16 y)
 //////////////////////
 
 static void SpriteCB_UpdateObjectReflectionSprite(struct Sprite * sprite);
-static void LoadObjectReflectionPalette(struct ObjectEvent * objectEvent, struct Sprite * sprite);
-static void LoadSpecialReflectionPalette(struct Sprite *sprite);
+static void LoadObjectReflectionPalette(struct ObjectEvent * objectEvent, struct Sprite * sprite, u32 reflectionType);
+static void LoadSpecialReflectionPalette(struct Sprite *sprite, u32 reflectionType);
 
 static const union AffineAnimCmd sAffineAnim_ReflectionDistortion_0[] =
 {
@@ -465,13 +466,19 @@ static const u8 sBridgeReflectionVerticalOffsets[] = {
     [BRIDGE_TYPE_POND_HIGH - 1] = 44
 };
 
+static const u16 sReflectionTypePalettes[NUM_REFLECTION_TYPES][3] =
+{
+    [REFLECTION_TYPE_WATER] = {Q_8_8(1.0), Q_8_8(1.0), Q_8_8(3.5)},
+    [REFLECTION_TYPE_ICE]   = {Q_8_8(1.25), Q_8_8(1.25), Q_8_8(2.75)},
+};
+
 static void CreateReflectionSprite(u32 affineAnimNum)
 {
     u32 spriteId = CreateSpriteAtEnd(&sSpriteTemplate_ReflectionDistortion, 0, 0, 31);
+    gSprites[spriteId].invisible = TRUE;
     gSprites[spriteId].oam.affineMode = ST_OAM_AFFINE_NORMAL;
     InitSpriteAffineAnim(&gSprites[spriteId]);
     StartSpriteAffineAnim(&gSprites[spriteId], affineAnimNum);
-    gSprites[spriteId].invisible = TRUE;
 }
 
 void CreateReflectionEffectSprites(void)
@@ -485,12 +492,22 @@ void CreateReflectionEffectSprites(void)
 #define sReflectionVerticalOffset  data[2]
 #define sIsStillReflection         data[7]
 
-void SetUpReflection(struct ObjectEvent * objectEvent, struct Sprite * sprite, bool32 stillReflection)
+static inline bool32 IsReflectionTypeStill(u32 reflectionType)
+{
+    switch (reflectionType)
+    {
+        case REFLECTION_TYPE_ICE:
+            return TRUE;
+    }
+    return FALSE;
+}
+
+void SetUpReflection(struct ObjectEvent * objectEvent, struct Sprite * sprite, u32 reflectionType)
 {
     if (!GetObjectEventGraphicsInfo(objectEvent->graphicsId)->disableReflectionPaletteLoad)
     {
         struct Sprite * reflectionSprite = &gSprites[CreateCopySpriteAt(sprite, sprite->x, sprite->y, 0x98)];
-    
+        
         reflectionSprite->callback = SpriteCB_UpdateObjectReflectionSprite;
         reflectionSprite->oam.priority = 3;
         reflectionSprite->usingSheet = TRUE;
@@ -501,15 +518,15 @@ void SetUpReflection(struct ObjectEvent * objectEvent, struct Sprite * sprite, b
         reflectionSprite->subspriteMode = SUBSPRITES_OFF;
         reflectionSprite->sReflectionObjEventId = sprite->data[0];
         reflectionSprite->sReflectionObjEventLocalId = objectEvent->localId;
-        reflectionSprite->sIsStillReflection = stillReflection;
-        LoadObjectReflectionPalette(objectEvent, reflectionSprite);
+        reflectionSprite->sIsStillReflection = IsReflectionTypeStill(reflectionType);
+        LoadObjectReflectionPalette(objectEvent, reflectionSprite, reflectionType);
     
-        if (!stillReflection)
+        if (!reflectionSprite->sIsStillReflection)
             reflectionSprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;
     }
 }
 
-static void LoadObjectReflectionPalette(struct ObjectEvent * objectEvent, struct Sprite * sprite)
+static void LoadObjectReflectionPalette(struct ObjectEvent * objectEvent, struct Sprite * sprite, u32 reflectionType)
 {
     u32 bridgeType;
     
@@ -526,16 +543,16 @@ static void LoadObjectReflectionPalette(struct ObjectEvent * objectEvent, struct
     else
     {
         sprite->sReflectionVerticalOffset = 0;
-        LoadSpecialReflectionPalette(sprite);
+        LoadSpecialReflectionPalette(sprite, reflectionType);
     }
 }
 
-static void LoadSpecialReflectionPalette(struct Sprite *sprite)
+static void LoadSpecialReflectionPalette(struct Sprite *sprite, u32 reflectionType)
 {
     struct SpritePalette reflectionPalette;
     
     CpuCopy16(&gPlttBufferUnfaded[0x100 + sprite->oam.paletteNum * 16], gReflectionPaletteBuffer, 32);
-    TintPalette_CustomTone(gReflectionPaletteBuffer, 16, Q_8_8(1.0), Q_8_8(1.0), Q_8_8(3.5));
+    TintPalette_CustomTone(gReflectionPaletteBuffer, 16, sReflectionTypePalettes[reflectionType][0], sReflectionTypePalettes[reflectionType][1], sReflectionTypePalettes[reflectionType][2]);
     
     reflectionPalette.data = gReflectionPaletteBuffer;
     reflectionPalette.tag = GetSpritePaletteTagByPaletteNum(sprite->oam.paletteNum) + 0x1000;
@@ -1020,5 +1037,132 @@ static void EscapeRopeExitFieldEffect_Step1(struct Task * task)
         ScriptContext2_Disable();
         UnfreezeObjectEvents();
         DestroyTask(FindTaskIdByFunc(Task_DoEscapeRopeExitFieldEffect));
+    }
+}
+
+////////////
+// SHADOW //
+////////////
+
+static void SpriteCB_Shadow(struct Sprite *sprite);
+
+static const union AnimCmd sAnim_Shadow[] =
+{
+    ANIMCMD_FRAME(0, 1),
+    ANIMCMD_END,
+};
+
+static const union AnimCmd *const sAnimTable_Shadow[] =
+{
+    sAnim_Shadow,
+};
+
+static const struct SpriteFrameImage sPicTable_ShadowSmall[] = { gFieldEffectObjectPic_ShadowSmall, 0x20 };
+static const struct SpriteFrameImage sPicTable_ShadowMedium[] = { gFieldEffectObjectPic_ShadowMedium, 0x40 };
+static const struct SpriteFrameImage sPicTable_ShadowLarge[] = { gFieldEffectObjectPic_ShadowLarge, 0x80 };
+static const struct SpriteFrameImage sPicTable_ShadowExtraLarge[] = { gFieldEffectObjectPic_ShadowExtraLarge, 0x400 };
+
+static const struct SpriteTemplate sSpriteTemplate_ShadowSmall =
+{
+    .tileTag = FLDEFF_TILE_TAG_SHADOW_SMALL,
+    .paletteTag = PALTAG_WEATHER,
+    .oam = &gObjectEventBaseOam_8x8,
+    .anims = sAnimTable_Shadow,
+    .images = sPicTable_ShadowSmall,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Shadow,
+};
+
+static const struct SpriteTemplate sSpriteTemplate_ShadowMedium =
+{
+    .tileTag = FLDEFF_TILE_TAG_SHADOW_MEDIUM,
+    .paletteTag = PALTAG_WEATHER,
+    .oam = &gObjectEventBaseOam_16x8,
+    .anims = sAnimTable_Shadow,
+    .images = sPicTable_ShadowMedium,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Shadow,
+};
+
+static const struct SpriteTemplate sSpriteTemplate_ShadowLarge =
+{
+    .tileTag = FLDEFF_TILE_TAG_SHADOW_LARGE,
+    .paletteTag = PALTAG_WEATHER,
+    .oam = &gObjectEventBaseOam_32x8,
+    .anims = sAnimTable_Shadow,
+    .images = sPicTable_ShadowLarge,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Shadow,
+};
+
+static const struct SpriteTemplate sSpriteTemplate_ShadowExtraLarge =
+{
+    .tileTag = FLDEFF_TILE_TAG_SHADOW_EXTRA_LARGE,
+    .paletteTag = PALTAG_WEATHER,
+    .oam = &gObjectEventBaseOam_64x32,
+    .anims = sAnimTable_Shadow,
+    .images = sPicTable_ShadowExtraLarge,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_Shadow,
+};
+
+static const struct SpriteTemplate *const sShadowsTemplatePointers[] = {
+    [SHADOW_SIZE_S]  = &sSpriteTemplate_ShadowSmall,
+    [SHADOW_SIZE_M]  = &sSpriteTemplate_ShadowMedium,
+    [SHADOW_SIZE_L]  = &sSpriteTemplate_ShadowLarge,
+    [SHADOW_SIZE_XL] = &sSpriteTemplate_ShadowExtraLarge
+};
+
+static const u16 sShadowVerticalOffsets[] = {
+    [SHADOW_SIZE_S]  =  4,
+    [SHADOW_SIZE_M]  =  4,
+    [SHADOW_SIZE_L]  =  4,
+    [SHADOW_SIZE_XL] = 16
+};
+
+static void SpriteCB_Shadow(struct Sprite * sprite)
+{
+    struct ObjectEvent *objectEvent = &gObjectEvents[sprite->data[0]];
+
+    if (!objectEvent->active || objectEvent->localId != sprite->data[1])
+        sprite->inUse = FALSE;
+    else
+    {
+        struct Sprite *linkedSprite = &gSprites[objectEvent->spriteId];
+        
+        sprite->oam.priority = linkedSprite->oam.priority;
+        sprite->x = linkedSprite->x;
+        sprite->y = linkedSprite->y + sprite->data[2];
+        
+        if (linkedSprite->invisible || objectEvent->noShadow || objectEvent->inHotSprings || objectEvent->inSandPile || gWeatherPtr->noShadows
+        || MetatileBehavior_IsPokeGrass(objectEvent->currentMetatileBehavior) || MetatileBehavior_IsSurfable(objectEvent->currentMetatileBehavior)
+        || MetatileBehavior_IsReflective(objectEvent->currentMetatileBehavior) || MetatileBehavior_IsPuddle(objectEvent->currentMetatileBehavior)
+        || MetatileBehavior_IsSurfable(objectEvent->previousMetatileBehavior) || MetatileBehavior_IsReflective(objectEvent->previousMetatileBehavior))
+            sprite->invisible = TRUE;
+        else
+            sprite->invisible = FALSE;
+    }
+}
+
+void SetUpShadow(u32 objectEventId, struct ObjectEvent *objectEvent)
+{
+    u32 spriteId;
+    const struct ObjectEventGraphicsInfo * graphicsInfo = GetObjectEventGraphicsInfo(objectEvent->graphicsId);
+
+    // Don't create shadow for this object event
+    if (graphicsInfo->shadowSize != SHADOW_NONE)
+    {
+        LoadSpriteSheetByTemplate(sShadowsTemplatePointers[graphicsInfo->shadowSize]);
+        spriteId = CreateSpriteAtEnd(sShadowsTemplatePointers[graphicsInfo->shadowSize], 0, 0, 0x94);
+        
+        if (spriteId != MAX_SPRITES)
+        {
+            gSprites[spriteId].invisible = TRUE;
+            gSprites[spriteId].coordOffsetEnabled = TRUE;
+            gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
+            gSprites[spriteId].data[0] = objectEventId;
+            gSprites[spriteId].data[1] = objectEvent->localId;
+            gSprites[spriteId].data[2] = (graphicsInfo->height >> 1) - sShadowVerticalOffsets[graphicsInfo->shadowSize];
+        }
     }
 }

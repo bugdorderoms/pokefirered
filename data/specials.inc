@@ -119,6 +119,7 @@ gSpecials:: @ 815FD60
 	def_special IsRaidBattleAvailable
 	def_special SetRaidClearedFlag
 	def_special ClearRaidClearedFlag
+	def_special IsRaidClearedFlagSet
 	def_special RaidDenInitIntro
 	def_special GiveRaidBattleRewards
 	def_special RollWishingPieceRandomValue

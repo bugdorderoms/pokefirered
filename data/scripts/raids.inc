@@ -17,8 +17,7 @@ EventScript_RaidDen::
 	call EventScript_RaidBattle_GiveRewardsAndMon
 	delay 15
 	special SetRaidClearedFlag
-	applymovement VAR_LAST_TALKED, Movement_ChangeRaidDenState
-	waitmovement 0
+	call EventScript_UpdateRaidDen
 EventScript_RaidDen_SaveGameAndEnd::
 	call EventScript_SaveGame
 EventScript_RaidDen_End::
@@ -83,13 +82,21 @@ EventScript_ThrowWishingPiece::
 	closemessage
 	special ClearRaidClearedFlag
 	special RollWishingPieceRandomValue
-	applymovement VAR_LAST_TALKED, Movement_ChangeRaidDenState
-	waitmovement 0
+	call EventScript_UpdateRaidDen
 	return
 
-Movement_ChangeRaidDenState::
-	change_raid_den
-	step_end
+EventScript_UpdateRaidDen::
+	specialvar VAR_RESULT, IsRaidClearedFlagSet
+	compare VAR_RESULT, FALSE
+	goto_if_eq EventScript_UpdateRaidDen_Cleared
+	setvar VAR_0x8004, ANIM_STAY_STILL
+	goto EventScript_UpdateRaidDen_End
+EventScript_UpdateRaidDen_Cleared::
+	setvar VAR_0x8004, ANIM_ACTIVATE_RAID_DEN
+EventScript_UpdateRaidDen_End::
+	startobjectanim VAR_LAST_TALKED, VAR_0x8004
+	waitobjectanim VAR_LAST_TALKED
+	return
 
 EventScript_WishingPiece::
 	lockall

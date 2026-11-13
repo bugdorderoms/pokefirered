@@ -5,8 +5,8 @@ EventScript_AfterWhiteOutHeal:: @ 81A8D97
 	call EventScript_PkmnCenterNurse_TakeAndHealPkmn
 	call_if_unset FLAG_DEFEATED_BROCK, EventScript_AfterWhiteOutHealMsgPreBrock
 	call_if_set FLAG_DEFEATED_BROCK, EventScript_AfterWhiteOutHealMsg
-	applymovement VAR_LAST_TALKED, Movement_Bow
-	waitmovement 0
+	startobjectanim VAR_LAST_TALKED, ANIM_NURSE_BOW
+	waitobjectanim VAR_LAST_TALKED
 	fadedefaultbgm
 	releaseall
 	end

@@ -22,12 +22,6 @@ enum SpinnerRunnerFollowPatterns
     RUNFOLLOW_SOUTH_EAST_WEST
 };
 
-struct StepAnimTable
-{
-    const union AnimCmd *const *anims;
-    u8 animPos[4];
-};
-
 typedef void (*MovementAction)(u32 direction);
 
 #define GROUND_EFFECT_FLAG_TALL_GRASS_ON_SPAWN   Bit(0)
@@ -52,12 +46,24 @@ typedef void (*MovementAction)(u32 direction);
 #define GROUND_EFFECT_FLAG_SEAWEED               Bit(19)
 #define GROUND_EFFECT_FLAG_SNOW                  Bit(20)
 
-// Exported RAM declarations
+struct ObjectEventAnim;
+
+typedef bool32 (*ObjectEventAnimFunc)(struct ObjectEvent *, struct Sprite *, struct ObjectEventAnim *);
+
+#define NUM_OBJECT_EVENT_ANIM_DATA 10
+
+struct ObjectEventAnim
+{
+    const ObjectEventAnimFunc *callback;
+    u8 stepId:7;
+    u8 isActive:1;
+    s16 data[NUM_OBJECT_EVENT_ANIM_DATA]; // multipurpose
+};
 
 // Exported ROM declarations
 
 u32 GetObjectEventIdByLocalIdAndMap(u32, u32, u32);
-bool32 TryGetObjectEventIdByLocalIdAndMap(u32, u32, u32, u8 *);
+bool32 TryGetObjectEventIdByLocalIdAndMap(u32, u32, u32, u32 *);
 u32 GetObjectEventIdByXY(s16, s16);
 void SetObjectEventDirection(struct ObjectEvent *, u32);
 void RemoveObjectEventByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup);
@@ -78,7 +84,6 @@ u32 SpawnSpecialObjectEventParameterized(u32, u32, u32, s16, s16, u32);
 u32 SpawnSpecialObjectEvent(struct ObjectEventTemplate *);
 void CameraObjectReset1(void);
 void CameraObjectReset2(void);
-void ReturnPlayerToDefaultGraphicsIdByStateId(struct ObjectEvent *);
 void ObjectEventSetGraphicsId(struct ObjectEvent *, u32);
 void ObjectEventTurn(struct ObjectEvent *, u32);
 void ObjectEventTurnByLocalIdAndMap(u32, u32, u32, u32);
@@ -166,21 +171,11 @@ void SetSpriteDataForNormalStep(struct Sprite *, u32);
 void SetSpriteDataForNormalStep2(struct Sprite *, u32);
 bool32 UpdateWalkSlowAnim(struct Sprite *sprite);
 void SetSpriteDataForNormalStep3(struct Sprite *, u32);
-void DoShadowFieldEffect(struct ObjectEvent *);
 void SetSpriteDataForNormalStep4(struct Sprite *, u32);
 void SetAndStartSpriteAnim(struct Sprite *, u32, u32);
 u32 ObjectEventGetHeldMovementActionId(struct ObjectEvent *objectEvent);
 u32 GetMoveDirectionAnimNum(u32 direction);
 u32 StartFieldEffectForObjectEvent(u32 fieldEffectId, struct ObjectEvent * objectEvent);
-
-// Exported data declarations
-
-extern const struct SpriteTemplate *const gFieldEffectObjectTemplatePointers[];
-extern const struct SpritePalette gSpritePalette_GeneralFieldEffect1;
-extern const struct SpriteTemplate * const gFieldEffectObjectTemplatePointers[];
-extern const struct OamData gObjectEventBaseOam_32x32;
-extern const u16 gUnknown_8398648[];
-extern const u16 gUnknown_8398688[];
 u32 GetLedgeJumpDirection(s16 x, s16 y, u32 z);
 u32 GetRideWaterCurrentMovementAction(u32 direction);
 u32 GetPlayerRunMovementAction(u32 direction);
@@ -201,5 +196,20 @@ u32 sub_80641EC(u32 direction);
 u32 GetFishingBiteDirectionAnimNum(u32 direction);
 void TrySpawnObjectEvents(s16 cameraX, s16 cameraY);
 void ResetObjectEvents(void);
+bool32 StartObjectEventSpecialAnimation(struct ObjectEvent *objectEvent, u32 animationId, const ObjectEventAnimFunc *callbackTable);
+void RemoveObjectEventAnim(struct ObjectEventAnim *anim);
+void SetObjectEventAnimArg(struct ObjectEvent *objectEvent, u32 argId, s16 value);
+void SetObjectEventAnimArgs(struct ObjectEvent *objectEvent, u32 argsStartId, s16 *values, u32 count);
+void InitObjectEventAffineAnim(struct Sprite *sprite, u32 affineMode, const union AffineAnimCmd *const *affineAnimTable);
+bool32 ClearObjectEventAffineAnim(struct Sprite *sprite);
+
+// Exported data declarations
+
+extern const struct SpriteTemplate *const gFieldEffectObjectTemplatePointers[];
+extern const struct SpritePalette gSpritePalette_GeneralFieldEffect1;
+extern const struct SpriteTemplate * const gFieldEffectObjectTemplatePointers[];
+extern const struct OamData gObjectEventBaseOam_32x32;
+extern const u16 gUnknown_8398648[];
+extern const u16 gUnknown_8398688[];
 
 #endif // GUARD_EVENT_OBJECT_MOVEMENT_H

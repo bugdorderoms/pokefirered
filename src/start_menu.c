@@ -594,16 +594,22 @@ static void Task_UpdateTimeInClockBox(u32 taskId)
 {
     s16 *data = gTasks[taskId].data;
     const u8 *timeColonStr = COMPOUND_STRING("{FONT_NORMAL}:{FONT_SMALL}");
+    u8 *end = StringCopy(gStringVar4, COMPOUND_STRING("Time: "));
     
-    StringCopy(gStringVar4, COMPOUND_STRING("Time: "));
+    // Hours
     ConvertIntToDecimalStringN(gStringVar1, gRtcLocation.hour, STR_CONV_MODE_LEADING_ZEROS, 2);
-    StringAppend(gStringVar4, gStringVar1);
-    StringAppend(gStringVar4, timeColonStr);
+    end = StringAppend(end, gStringVar1);
+    end = StringAppend(end, timeColonStr);
+    
+    // Minutes
     ConvertIntToDecimalStringN(gStringVar1, gRtcLocation.minute, STR_CONV_MODE_LEADING_ZEROS, 2);
-    StringAppend(gStringVar4, gStringVar1);
-    StringAppend(gStringVar4, tShowSecondsColon ? timeColonStr : COMPOUND_STRING(" "));
+    end = StringAppend(end, gStringVar1);
+    end = StringAppend(end, tShowSecondsColon ? timeColonStr : COMPOUND_STRING(" "));
+    
+    // Seconds
     ConvertIntToDecimalStringN(gStringVar1, gRtcLocation.second, STR_CONV_MODE_LEADING_ZEROS, 2);
-    StringAppend(gStringVar4, gStringVar1);
+    end = StringAppend(end, gStringVar1);
+    
     AddTextPrinterParameterized(tWindowId, 0, gStringVar4, 4, 0, 0xFF, NULL);
     CopyWindowToVram(tWindowId, COPYWIN_GFX);
     

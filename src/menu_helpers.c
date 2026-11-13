@@ -8,6 +8,7 @@
 #include "overworld.h"
 #include "mail_data.h"
 #include "field_specials.h"
+#include "constants/event_objects.h"
 #include "constants/songs.h"
 #include "constants/items.h"
 #include "constants/maps.h"
@@ -192,7 +193,7 @@ bool32 AdjustQuantityAccordingToDPadInput(s16 *quantity_p, u32 qmax)
 
 u32 GetDialogBoxFontId(void)
 {
-    if (!ContextNpcGetTextColor())
+    if (ContextNpcGetTextColor() == NPC_TEXT_COLOR_BLUE)
         return 4;
     else
         return 5;

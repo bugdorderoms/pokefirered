@@ -17,6 +17,7 @@
 #include "script.h"
 #include "trig.h"
 #include "constants/abilities.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/songs.h"
@@ -364,7 +365,7 @@ static void Task_FieldEffectShowMon_Init(u32 taskId)
         }
         else
         {
-            StartPlayerAvatarSummonMonForFieldMoveAnim();
+            StartObjectEventSpecialAnimation(&gObjectEvents[mapObjId], ANIM_FIELD_MOVE, NULL);
             ObjectEventSetHeldMovement(&gObjectEvents[mapObjId], MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
             gTasks[taskId].func = Task_FieldEffectShowMon_WaitPlayerAnim;
         }
@@ -385,19 +386,20 @@ static void Task_FieldEffectShowMon_WaitFldeff(u32 taskId)
     if (!FieldEffectActiveListContains(FLDEFF_FIELD_MOVE_SHOW_MON))
     {
         gFieldEffectArguments[1] = GetPlayerFacingDirection();
+        
         switch (gFieldEffectArguments[1])
         {
             case DIR_SOUTH:
-                gFieldEffectArguments[2] = 0;
+                gFieldEffectArguments[2] = ANIM_STD_FACE_SOUTH;
                 break;
             case DIR_NORTH:
-                gFieldEffectArguments[2] = 1;
+                gFieldEffectArguments[2] = ANIM_STD_FACE_NORTH;
                 break;
             case DIR_WEST:
-                gFieldEffectArguments[2] = 2;
+                gFieldEffectArguments[2] = ANIM_STD_FACE_WEST;
                 break;
             case DIR_EAST:
-                gFieldEffectArguments[2] = 3;
+                gFieldEffectArguments[2] = ANIM_STD_FACE_EAST;
                 break;
         }
         ObjectEventSetGraphicsId(&gObjectEvents[gPlayerAvatar.objectEventId], GetPlayerAvatarGraphicsIdByCurrentState());

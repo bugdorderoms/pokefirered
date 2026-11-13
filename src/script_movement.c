@@ -19,7 +19,7 @@ static void ScriptMovement_TakeStep(u32 taskId, u32 moveScrId, u32 objEventId, c
 
 bool32 ScriptMovement_StartObjectMovementScript(u32 localId, u32 mapNum, u32 mapGroup, const u8 *movementScript)
 {
-    u8 objEventId;
+    u32 objEventId;
     
     if (TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objEventId))
         return TRUE;
@@ -32,7 +32,7 @@ bool32 ScriptMovement_StartObjectMovementScript(u32 localId, u32 mapNum, u32 map
 
 bool32 ScriptMovement_IsObjectMovementFinished(u32 localId, u32 mapNum, u32 mapGroup)
 {
-    u8 objEventId;
+    u32 objEventId;
     u32 taskId;
     u32 moveScrId;
     

@@ -89,8 +89,8 @@ struct BackupMapLayout
 struct ObjectEventTemplate
 {
     u8 localId;
-    u8 graphicsId;
     u8 kind; // The "kind" field determines how to access objUnion union below.
+    u16 graphicsId;
     s16 x, y;
     union {
         struct {
@@ -225,11 +225,11 @@ struct ObjectEvent
              /*25*/ u32 disableJumpLandingGroundEffect:1;
              /*26*/ u32 fixedPriority:1;
              /*27*/ u32 hideReflection:1;
-             /*28*/ u32 jumpDone:1;
+             /*28*/ u32 trainerType:3;
+             /*31*/ u32 specialAnimRunning:1;
     /*0x04*/        u8 spriteId;
-    /*0x05*/        u8 graphicsId;
-    /*0x06*/        u8 movementType;
-    /*0x07*/        u8 trainerType;
+    /*0x05*/        u8 movementType;
+    /*0x06*/        u16 graphicsId;
     /*0x08*/        u8 localId;
     /*0x09*/        u8 mapNum;
     /*0x0A*/        u8 mapGroup;
@@ -240,8 +240,9 @@ struct ObjectEvent
     /*0x14*/        struct Coords16 previousCoords;
     /*0x18*/        u8 facingDirection:4;
                     u8 movementDirection:4;
-                    u16 rangeX:4;
-                    u16 rangeY:4;
+                    u8 rangeX:4;
+                    u8 rangeY:4;
+                    u8 unused;
     /*0x1A*/        u8 fieldEffectSpriteId;
     /*0x1B*/        u8 warpArrowSpriteId;
     /*0x1C*/        u8 movementActionId;
@@ -251,6 +252,7 @@ struct ObjectEvent
     /*0x20*/        u8 previousMovementDirection;
     /*0x21*/        u8 directionSequenceIndex;
     /*0x22*/        u8 playerCopyableMovement;
+    /*0x23*/        u8 specialAnimationId;
     /*size = 0x24*/
 };
 
@@ -259,13 +261,14 @@ struct ObjectEventGraphicsInfo
     /*0x00*/ u16 tileTag;
     /*0x02*/ u16 paletteTag;
     /*0x04*/ u16 size;
-    /*0x06*/ s16 width;
-    /*0x08*/ s16 height;
+    /*0x06*/ u16 width;
+    /*0x08*/ u16 height;
     /*0x0A*/ u16 shadowSize:2;
              u16 inanimate:1;
              u16 disableReflectionPaletteLoad:1;
              u16 tracks:2;
-             u16 unused:10;
+             u16 textColor:2;
+             u16 unused:8;
     /*0x0C*/ const struct OamData *oam;
     /*0x10*/ const struct SubspriteTable *subspriteTables;
     /*0x14*/ const union AnimCmd *const *anims;
@@ -309,9 +312,7 @@ enum
     PLAYER_AVATAR_GFX_NORMAL,
     PLAYER_AVATAR_GFX_BIKE,
     PLAYER_AVATAR_GFX_RIDE,
-    PLAYER_AVATAR_GFX_FIELD_MOVE,
     PLAYER_AVATAR_GFX_FISH,
-    PLAYER_AVATAR_GFX_VSSEEKER,
     PLAYER_AVATAR_GFX_TAUROS_RIDE,
     PLAYER_AVATAR_GFX_STOUTLAND_RIDE,
     PLAYER_AVATAR_GFX_MUDSDALE_RIDE,

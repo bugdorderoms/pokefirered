@@ -17,11 +17,11 @@ EventScript_PkmnCenterNurse_HealPkmn:: @ 81A65B8
 	end
 
 EventScript_PkmnCenterNurse_TakeAndHealPkmn:: @ 81A65CE
-	applymovement VAR_LAST_TALKED, Movement_WalkInPlaceFastestLeft
+	applymovement VAR_LAST_TALKED, Movement_FaceLeft
 	waitmovement 0
 	dofieldeffect FLDEFF_POKECENTER_HEAL
 	waitfieldeffect FLDEFF_POKECENTER_HEAL
-	applymovement VAR_LAST_TALKED, Movement_WalkInPlaceFastestDown
+	applymovement VAR_LAST_TALKED, Movement_FaceDown
 	waitmovement 0
 	special HealPlayerParty
 	return
@@ -38,8 +38,8 @@ EventScript_PkmnCenterNurse_CheckTrainerTowerAndUnionRoom:: @ 81A65EC
 EventScript_PkmnCenterNurse_ReturnPkmn:: @ 81A661D
 	message Text_RestoredPkmnToFullHealth
 	waitmessage
-	applymovement VAR_LAST_TALKED, Movement_Bow
-	waitmovement 0
+	startobjectanim VAR_LAST_TALKED, ANIM_NURSE_BOW
+	waitobjectanim VAR_LAST_TALKED
 	msgbox Text_WeHopeToSeeYouAgain
 	return
 
@@ -49,8 +49,8 @@ EventScript_PkmnCenterNurse_PlayerWaitingInUionRoom:: @ 81A6636
 	setflag FLAG_SYS_INFORMED_OF_LOCAL_WIRELESS_PLAYER
 	message Text_PlayerIsPlayingRightNowGoForIt
 	waitmessage
-	applymovement VAR_LAST_TALKED, Movement_Bow
-	waitmovement 0
+	startobjectanim VAR_LAST_TALKED, ANIM_NURSE_BOW
+	waitobjectanim VAR_LAST_TALKED
 	msgbox Text_WeHopeToSeeYouAgain
 	return
 
@@ -58,7 +58,6 @@ EventScript_PkmnCenterNurse_Goodbye:: @ 81A6663
 	msgbox Text_WeHopeToSeeYouAgain
 	return
 
-Movement_Bow:: @ 81A666C
-	nurse_joy_bow
-	delay_4
+Movement_FaceLeft::
+	face_left
 	step_end

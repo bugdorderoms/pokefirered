@@ -25,15 +25,11 @@ EventScript_FldEffCut:: @ 81BDF6B
 	end
 
 EventScript_CutTreeDown:: @ 81BDF76
-	applymovement VAR_LAST_TALKED, Movement_CutTreeDown
-	waitmovement 0
+	startobjectanim VAR_LAST_TALKED, ANIM_REMOVE_OBSTACLE, gObjectEventAnimTable_RemoveObstacle
+	waitobjectanim VAR_LAST_TALKED
 	removeobject VAR_LAST_TALKED
 	releaseall
 	end
-
-Movement_CutTreeDown:: @ 81BDF85
-	cut_tree
-	step_end
 
 EventScript_CantCutTree:: @ 81BDF87
 	msgbox Text_TreeCanBeCutDown, MSGBOX_SIGN
@@ -64,8 +60,8 @@ EventScript_RockSmash:: @ 81BE00C
 	end
 
 EventScript_UseRockSmash:: @ 81BE06F
-	applymovement VAR_LAST_TALKED, Movement_BreakRock
-	waitmovement 0
+	startobjectanim VAR_LAST_TALKED, ANIM_REMOVE_OBSTACLE, gObjectEventAnimTable_RemoveObstacle
+	waitobjectanim VAR_LAST_TALKED
 	removeobject VAR_LAST_TALKED
 	special RockSmashWildEncounter
 	compare VAR_RESULT, FALSE
@@ -77,10 +73,6 @@ EventScript_UseRockSmash:: @ 81BE06F
 EventScript_RockSmashNoEncounter:: @ 81BE08D
 	releaseall
 	end
-
-Movement_BreakRock:: @ 81BE08F
-	rock_smash_break
-	step_end
 
 Text_UseRockSmash:: @ 81BE09D
 	.string "It's a rugged rock, but a Pokémon\n"

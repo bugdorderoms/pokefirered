@@ -6,6 +6,7 @@
 #include "field_specials.h"
 #include "text_window.h"
 #include "script.h"
+#include "constants/event_objects.h"
 
 static EWRAM_DATA bool8 sScheduledBgCopiesToVram[4] = {FALSE};
 static EWRAM_DATA u16 sTempTileDataBufferCursor = {0};
@@ -392,18 +393,24 @@ bool32 RunTextPrinters_CheckPrinter0Active(void)
 
 void AddTextPrinterDiffStyle(bool32 allowSkippingDelayWithButtonPress)
 {
-    u32 result;
+    u32 textSpeed;
     void *nptr = NULL;
 
-    gTextFlags.canABSpeedUpPrint = allowSkippingDelayWithButtonPress;    
-    result = ContextNpcGetTextColor();
+    gTextFlags.canABSpeedUpPrint = allowSkippingDelayWithButtonPress;
+    textSpeed = GetTextSpeedSetting();
     
-    if (result == 0)
-        AddTextPrinterParameterized2(0, 4, gStringVar4, GetTextSpeedSetting(), nptr, 8, 1, 3);
-    else if (result == 1)
-        AddTextPrinterParameterized2(0, 5, gStringVar4, GetTextSpeedSetting(), nptr, 4, 1, 3);
-    else
-        AddTextPrinterParameterized2(0, 2, gStringVar4, GetTextSpeedSetting(), nptr, 2, 1, 3);
+    switch (ContextNpcGetTextColor())
+    {
+        case NPC_TEXT_COLOR_BLUE:
+            AddTextPrinterParameterized2(0, 4, gStringVar4, textSpeed, nptr, 8, 1, 3);
+            break;
+        case NPC_TEXT_COLOR_RED:
+            AddTextPrinterParameterized2(0, 5, gStringVar4, textSpeed, nptr, 4, 1, 3);
+            break;
+        default:
+            AddTextPrinterParameterized2(0, 2, gStringVar4, textSpeed, nptr, 2, 1, 3);
+            break;
+    }
 }
 
 void AddTextPrinterForMessage(bool32 allowSkippingDelayWithButtonPress)

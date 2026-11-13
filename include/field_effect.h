@@ -20,7 +20,6 @@ void FreeResourcesAndDestroySprite(struct Sprite * sprite, u32 spriteId);
 void ApplyGlobalFieldPaletteTint(u32 paletteIdx);
 void LoadFieldEffectPalette(const struct SpriteTemplate *spriteTemplate);
 void FieldEffect_LoadFadedPal(const struct SpritePalette *spritePalette);
-void SetUpShadow(struct ObjectEvent *objectEvent);
 u32 FindTallGrassFieldEffectSpriteId(u32 localId, u32 mapNum, u32 mapGroup, s16 x, s16 y);
 void SetSurfBlob_BobState(u32, u8);
 void SetSurfBlob_DontSyncAnim(u32, u8);

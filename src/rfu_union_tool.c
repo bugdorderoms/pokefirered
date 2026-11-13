@@ -17,7 +17,7 @@ static u32 StartUnionObjAnimTask(void);
 static u32 RfuUnionGroupMemberIsInvisible(u32 group, u32 member);
 static void UnionPartnerObjectSetFacing(s32 member, s32 group, u32 direction);
 
-static const u8 sUnionObjectEventGfxIds[][10] = {
+static const u16 sUnionObjectEventGfxIds[][10] = {
     [MALE]   = {
         OBJ_EVENT_GFX_COOLTRAINER_M,
         OBJ_EVENT_GFX_BLACKBELT,
@@ -146,7 +146,7 @@ static void RemoveUnionRoomPlayerObjectEvent(u32 playerIdx)
 
 static bool32 SetUnionRoomPlayerEnterExitMovement(u32 playerIdx, const u8 * movement)
 {
-    u8 objectId;
+    u32 objectId;
     struct ObjectEvent * object;
     
     if (TryGetObjectEventIdByLocalIdAndMap(sUnionRoomLocalIds[playerIdx], gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &objectId))
@@ -167,7 +167,7 @@ static bool32 SetUnionRoomPlayerEnterExitMovement(u32 playerIdx, const u8 * move
 
 static bool32 TryReleaseUnionRoomPlayerObjectEvent(u32 playerIdx)
 {
-    u8 objectId;
+    u32 objectId;
     struct ObjectEvent * object;
     
     if (TryGetObjectEventIdByLocalIdAndMap(sUnionRoomLocalIds[playerIdx], gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &objectId))

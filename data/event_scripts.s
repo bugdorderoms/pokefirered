@@ -2,6 +2,7 @@
 #include "constants/flags.h"
 #include "constants/event_objects.h"
 #include "constants/event_object_movement.h"
+#include "constants/event_object_animation.h"
 #include "constants/items.h"
 #include "constants/layouts.h"
 #include "constants/maps.h"
@@ -39,6 +40,7 @@
 #include "constants/raid.h"
 	.include "asm/macros.inc"
 	.include "asm/macros/event.inc"
+	.include "constants/constants.inc"
 	.set FALSE, 0
 	.set TRUE,  1
 

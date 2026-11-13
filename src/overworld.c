@@ -3142,9 +3142,11 @@ static void CreateLinkPlayerSprite(u32 linkPlayerId)
         sprite = &gSprites[objEvent->spriteId];
         sprite->coordOffsetEnabled = TRUE;
         sprite->data[0] = linkPlayerId;
+        
         objEvent->triggerGroundEffectsOnMove = FALSE;
         objEvent->localId = OBJ_EVENT_ID_DYNAMIC_BASE + linkPlayerId;
-        SetUpShadow(objEvent);
+        
+        SetUpShadow(linkPlayerObjEvent->objEventId, objEvent);
     }
 }
 

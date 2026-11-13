@@ -14,6 +14,7 @@
 #include "new_menu_helpers.h"
 #include "battle_controllers.h"
 #include "graphics.h"
+#include "constants/event_objects.h"
 #include "constants/moves.h"
 #include "constants/items.h"
 #include "constants/trainers.h"
@@ -343,7 +344,12 @@ static const struct BattleWindowText sTextOnWindowsInfo_Normal[] =
     }
 };
 
-static const u8 sNpcTextColorToFont[] = {0x04, 0x05, 0x02, 0x02};
+static const u8 sNpcTextColorToFont[] = {
+    [NPC_TEXT_COLOR_BLUE]    = 4,
+    [NPC_TEXT_COLOR_RED]     = 5,
+    [NPC_TEXT_COLOR_GREY]    = 2,
+    [NPC_TEXT_COLOR_DEFAULT] = 2
+};
 
 // Strings
 const u8 gText_EmptyString[] = _("");

@@ -250,12 +250,6 @@ static bool32 MovementAction_UnusedAcroActionDown_Step0(struct ObjectEvent *, st
 static bool32 MovementAction_UnusedAcroActionUp_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_UnusedAcroActionLeft_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_UnusedAcroActionRight_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_RockSmashBreak_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_RockSmashBreak_Step1(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_RockSmashBreak_Step2(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_CutTree_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_CutTree_Step1(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_CutTree_Step2(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_WaitSpriteAnim(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_Finish(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_Delay_Step1(struct ObjectEvent *, struct Sprite *);
@@ -274,7 +268,8 @@ static bool32 MovementAction_RestoreAnimation_Step0(struct ObjectEvent *, struct
 static bool32 MovementAction_SetInvisible_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_SetVisible_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_StartAnimInDirection_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_NurseJoyBowDown_Step0(struct ObjectEvent *, struct Sprite *);
+static bool32 MovementAction_StartSpecialAnim_Step0(struct ObjectEvent *, struct Sprite *);
+static bool32 MovementAction_RunSpecialAnim(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_EnableJumpLandingGroundEffect_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_DisableJumpLandingGroundEffect_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_EmoteExclamationMark_Step0(struct ObjectEvent *, struct Sprite *);
@@ -284,9 +279,6 @@ static bool32 do_double_excl_bubble(struct ObjectEvent *, struct Sprite *);
 static bool32 do_smile_bubble(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_SetFixedPriority_Step0(struct ObjectEvent *, struct Sprite *);
 static bool32 MovementAction_ClearFixedPriority_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_InitAffineAnim_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_ClearAffineAnim_Step0(struct ObjectEvent *, struct Sprite *);
-static bool32 MovementAction_ChangeRaidDenState_Step0(struct ObjectEvent *, struct Sprite *);
 
 static bool32 (*const sMovementActionFuncs_x00[])(struct ObjectEvent *, struct Sprite *);
 static bool32 (*const sMovementActionFuncs_x01[])(struct ObjectEvent *, struct Sprite *);
@@ -458,7 +450,6 @@ static bool32 (*const sMovementActionFuncs_xA6[])(struct ObjectEvent *, struct S
 static bool32 (*const sMovementActionFuncs_xA7[])(struct ObjectEvent *, struct Sprite *);
 static bool32 (*const sMovementActionFuncs_xA8[])(struct ObjectEvent *, struct Sprite *);
 static bool32 (*const sMovementActionFuncs_xA9[])(struct ObjectEvent *, struct Sprite *);
-static bool32 (*const sMovementActionFuncs_xAA[])(struct ObjectEvent *, struct Sprite *);
 
 static u32 GetMoveDirectionFastAnimNum(u32 direction);
 static u32 GetMoveDirectionFasterAnimNum(u32 direction);
@@ -556,7 +547,7 @@ bool32 (*const *const gMovementActionFuncs[])(struct ObjectEvent *, struct Sprit
     [MOVEMENT_ACTION_JUMP_IN_PLACE_LEFT_RIGHT]           = sMovementActionFuncs_x58,
     [MOVEMENT_ACTION_JUMP_IN_PLACE_RIGHT_LEFT]           = sMovementActionFuncs_x59,
     [MOVEMENT_ACTION_FACE_ORIGINAL_DIRECTION]            = sMovementActionFuncs_x5A,
-    [MOVEMENT_ACTION_NURSE_JOY_BOW_DOWN]                 = sMovementActionFuncs_x5B,
+    [MOVEMENT_ACTION_START_SPECIAL_ANIM]                 = sMovementActionFuncs_x5B,
     [MOVEMENT_ACTION_ENABLE_JUMP_LANDING_GROUND_EFFECT]  = sMovementActionFuncs_x5C,
     [MOVEMENT_ACTION_DISABLE_JUMP_LANDING_GROUND_EFFECT] = sMovementActionFuncs_x5D,
     [MOVEMENT_ACTION_DISABLE_ANIMATION]                  = sMovementActionFuncs_x5E,
@@ -569,12 +560,12 @@ bool32 (*const *const gMovementActionFuncs[])(struct ObjectEvent *, struct Sprit
     [MOVEMENT_ACTION_EMOTE_DOUBLE_EXCL_MARK]             = sMovementActionFuncs_x65,
     [MOVEMENT_ACTION_EMOTE_SMILE]                        = sMovementActionFuncs_x66,
     [MOVEMENT_ACTION_REVEAL_TRAINER]                     = sMovementActionFuncs_x67,
-    [MOVEMENT_ACTION_ROCK_SMASH_BREAK]                   = sMovementActionFuncs_x68,
-    [MOVEMENT_ACTION_CUT_TREE]                           = sMovementActionFuncs_x69,
+    [MOVEMENT_ACTION_UNUSED_0x68]                        = sMovementActionFuncs_x68,
+    [MOVEMENT_ACTION_UNUSED_0x69]                        = sMovementActionFuncs_x69,
     [MOVEMENT_ACTION_SET_FIXED_PRIORITY]                 = sMovementActionFuncs_x6A,
     [MOVEMENT_ACTION_CLEAR_FIXED_PRIORITY]               = sMovementActionFuncs_x6B,
-    [MOVEMENT_ACTION_INIT_AFFINE_ANIM]                   = sMovementActionFuncs_x6C,
-    [MOVEMENT_ACTION_CLEAR_AFFINE_ANIM]                  = sMovementActionFuncs_x6D,
+    [MOVEMENT_ACTION_UNUSED_0x6C]                        = sMovementActionFuncs_x6C,
+    [MOVEMENT_ACTION_UNUSED_0x6D]                        = sMovementActionFuncs_x6D,
     [MOVEMENT_ACTION_WALK_DOWN_START_AFFINE]             = sMovementActionFuncs_x6E,
     [MOVEMENT_ACTION_WALK_DOWN_AFFINE]                   = sMovementActionFuncs_x6F,
     [MOVEMENT_ACTION_ACRO_WHEELIE_FACE_DOWN]             = sMovementActionFuncs_x70,
@@ -635,7 +626,6 @@ bool32 (*const *const gMovementActionFuncs[])(struct ObjectEvent *, struct Sprit
     [MOVEMENT_ACTION_0xA7]                               = sMovementActionFuncs_xA7,
     [MOVEMENT_ACTION_0xA8]                               = sMovementActionFuncs_xA8,
     [MOVEMENT_ACTION_0xA9]                               = sMovementActionFuncs_xA9,
-    [MOVEMENT_ACTION_RAID_DEN_STATE_CHANGE]              = sMovementActionFuncs_xAA,
 };
 
 static bool32 (*const sMovementActionFuncs_x00[])(struct ObjectEvent *, struct Sprite *) = {
@@ -1105,7 +1095,7 @@ static bool32 (*const sMovementActionFuncs_x44[])(struct ObjectEvent *, struct S
 
 static bool32 (*const sMovementActionFuncs_x45[])(struct ObjectEvent *, struct Sprite *) = {
     MovementAction_StartAnimInDirection_Step0,
-    MovementAction_WaitSpriteAnim,
+    MovementAction_RunSpecialAnim,
     MovementAction_PauseSpriteAnim,
 };
 
@@ -1255,8 +1245,8 @@ static bool32 (*const sMovementActionFuncs_x5A[])(struct ObjectEvent *, struct S
 };
 
 static bool32 (*const sMovementActionFuncs_x5B[])(struct ObjectEvent *, struct Sprite *) = {
-    MovementAction_NurseJoyBowDown_Step0,
-    MovementAction_WaitSpriteAnim,
+    MovementAction_StartSpecialAnim_Step0,
+    MovementAction_RunSpecialAnim,
     MovementAction_PauseSpriteAnim,
 };
 
@@ -1322,16 +1312,10 @@ static bool32 (*const sMovementActionFuncs_x67[])(struct ObjectEvent *, struct S
 };
 
 static bool32 (*const sMovementActionFuncs_x68[])(struct ObjectEvent *, struct Sprite *) = {
-    MovementAction_RockSmashBreak_Step0,
-    MovementAction_RockSmashBreak_Step1,
-    MovementAction_RockSmashBreak_Step2,
     MovementAction_Finish,
 };
 
 static bool32 (*const sMovementActionFuncs_x69[])(struct ObjectEvent *, struct Sprite *) = {
-    MovementAction_CutTree_Step0,
-    MovementAction_CutTree_Step1,
-    MovementAction_CutTree_Step2,
     MovementAction_Finish,
 };
 
@@ -1346,12 +1330,10 @@ static bool32 (*const sMovementActionFuncs_x6B[])(struct ObjectEvent *, struct S
 };
 
 static bool32 (*const sMovementActionFuncs_x6C[])(struct ObjectEvent *, struct Sprite *) = {
-    MovementAction_InitAffineAnim_Step0,
     MovementAction_Finish,
 };
 
 static bool32 (*const sMovementActionFuncs_x6D[])(struct ObjectEvent *, struct Sprite *) = {
-    MovementAction_ClearAffineAnim_Step0,
     MovementAction_Finish,
 };
 
@@ -1645,9 +1627,4 @@ static bool32 (*const sMovementActionFuncs_xA5[])(struct ObjectEvent *, struct S
     MovementActionFunc_xA5_0,
     MovementActionFunc_xA5_1,
     MovementActionFunc_xA4_2,
-};
-
-static bool32 (*const sMovementActionFuncs_xAA[])(struct ObjectEvent *, struct Sprite *) = {
-    MovementAction_ChangeRaidDenState_Step0,
-    MovementAction_Finish,
 };

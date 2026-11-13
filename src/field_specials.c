@@ -1535,25 +1535,17 @@ void SetSeenMon(void)
 void ResetContextNpcTextColor(void)
 {
     gSelectedObjectEvent = 0;
-    gSpecialVar_TextColor = 0xFF;
+    gSpecialVar_TextColor = NPC_TEXT_COLOR_FROM_GENDER;
 }
 
 u32 ContextNpcGetTextColor(void)
 {
-    u32 gfxId;
-    
-    if (gSpecialVar_TextColor != 0xFF)
+    if (gSpecialVar_TextColor != NPC_TEXT_COLOR_FROM_GENDER)
         return gSpecialVar_TextColor;
     else if (gSelectedObjectEvent == 0)
-        return 3;
+        return NPC_TEXT_COLOR_DEFAULT;
     else
-    {
-        gfxId = gObjectEvents[gSelectedObjectEvent].graphicsId;
-        if (gfxId >= OBJ_EVENT_GFX_VAR_0)
-            gfxId = VarGetObjectEventGraphicsId(gfxId - OBJ_EVENT_GFX_VAR_0);
-        
-        return GetColorFromTextColorTable(gfxId);
-    }
+        return GetObjectEventGraphicsInfo(gObjectEvents[gSelectedObjectEvent].graphicsId)->textColor;
 }
 
 void TV_PrintIntToStringVar(u32 varidx, s32 number)
@@ -2120,7 +2112,7 @@ static void Task_DoDeoxysTriangleInteraction(u32 taskId)
 
 static void MoveDeoxysObject(u32 num)
 {
-    u8 mapObjId;
+    u32 mapObjId;
     
     LoadPalette(sDeoxysObjectPals[num], 0x1A0, 0x08);
     ApplyGlobalFieldPaletteTint(10);

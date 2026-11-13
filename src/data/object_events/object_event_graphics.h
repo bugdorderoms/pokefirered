@@ -1,16 +1,8 @@
 // Obj event graphics
 const u16 gObjectEventPic_RedNormal[] = INCGFX_U16("graphics/object_events/pics/people/red_normal", ".4bpp", "-mwidth 2 -mheight 4");
-const u16 gObjectEventPic_RedSurfRun[] = INCGFX_U16("graphics/object_events/pics/people/red_surf_run", ".4bpp", "-mwidth 2 -mheight 4");
 const u16 gObjectEventPic_GreenNormal[] = INCGFX_U16("graphics/object_events/pics/people/green_normal", ".4bpp", "-mwidth 2 -mheight 4");
-const u16 gObjectEventPic_GreenSurfRun[] = INCGFX_U16("graphics/object_events/pics/people/green_surf_run", ".4bpp", "-mwidth 2 -mheight 4");
-const u16 gObjectEventPic_RedItem[] = INCGFX_U16("graphics/object_events/pics/people/red_item", ".4bpp", "-mwidth 2 -mheight 4");
-const u16 gObjectEventPic_GreenItem[] = INCGFX_U16("graphics/object_events/pics/people/green_item", ".4bpp", "-mwidth 2 -mheight 4");
-const u16 gObjectEventPic_RedSurf[] = INCGFX_U16("graphics/object_events/pics/people/red_surf", ".4bpp", "-mwidth 4 -mheight 4");
-const u16 gObjectEventPic_GreenSurf[] = INCGFX_U16("graphics/object_events/pics/people/green_surf", ".4bpp", "-mwidth 4 -mheight 4");
 const u16 gObjectEventPic_RedBike[] = INCGFX_U16("graphics/object_events/pics/people/red_bike", ".4bpp", "-mwidth 4 -mheight 4");
-const u16 gObjectEventPic_RedVSSeekerBike[] = INCGFX_U16("graphics/object_events/pics/people/red_vs_seeker_bike", ".4bpp", "-mwidth 4 -mheight 4");
 const u16 gObjectEventPic_GreenBike[] = INCGFX_U16("graphics/object_events/pics/people/green_bike", ".4bpp", "-mwidth 4 -mheight 4");
-const u16 gObjectEventPic_GreenVSSeekerBike[] = INCGFX_U16("graphics/object_events/pics/people/green_vs_seeker_bike", ".4bpp", "-mwidth 4 -mheight 4");
 const u16 gObjectEventPic_RSBrendan[] = INCGFX_U16("graphics/object_events/pics/people/rs_brendan", ".4bpp", "-mwidth 2 -mheight 4");
 const u16 gObjectEventPic_RSMay[] = INCGFX_U16("graphics/object_events/pics/people/rs_may", ".4bpp", "-mwidth 2 -mheight 4");
 const u16 gObjectEventPic_RedFish[] = INCGFX_U16("graphics/object_events/pics/people/red_fish", ".4bpp", "-mwidth 4 -mheight 4");

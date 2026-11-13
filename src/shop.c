@@ -24,6 +24,7 @@
 #include "event_object_movement.h"
 #include "money.h"
 #include "script.h"
+#include "constants/event_objects.h"
 #include "constants/songs.h"
 #include "constants/items.h"
 #include "constants/game_stat.h"
@@ -379,7 +380,7 @@ static void CreateShopMenu(u32 a0)
     gShopData.martType = GetMartTypeFromItemList(a0);
     gShopData.selectedRow = 0;
     
-    if (ContextNpcGetTextColor() == 0)
+    if (ContextNpcGetTextColor() == NPC_TEXT_COLOR_BLUE)
         gShopData.unk16_4 = 4;
     else
         gShopData.unk16_4 = 5;

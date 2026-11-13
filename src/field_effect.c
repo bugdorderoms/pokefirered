@@ -24,6 +24,7 @@
 #include "trig.h"
 #include "util.h"
 #include "constants/event_objects.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/field_effects.h"
 #include "constants/poke_ride.h"
@@ -322,7 +323,7 @@ static u32 FldEff_ExclamationMarkIcon(void)
 
 static void SpriteCB_Emoticons(struct Sprite *sprite)
 {
-    u8 objEventId;
+    u32 objEventId;
 
     if (TryGetObjectEventIdByLocalIdAndMap(sprite->sLocalId, sprite->sMapNum, sprite->sMapGroup, &objEventId) || sprite->animEnded)
         FieldEffectStop(sprite, sprite->sFldEffId);
@@ -350,160 +351,6 @@ static void SpriteCB_Emoticons(struct Sprite *sprite)
 #undef sData3
 #undef sData4
 #undef sFldEffId
-
-///////////////////
-// FLDEFF_SHADOW //
-///////////////////
-
-static void SpriteCB_Shadow(struct Sprite *sprite);
-
-static const union AnimCmd sAnim_Shadow[] =
-{
-    ANIMCMD_FRAME(0, 1),
-    ANIMCMD_END,
-};
-
-static const union AnimCmd *const sAnimTable_Shadow[] =
-{
-    sAnim_Shadow,
-};
-
-static const struct SpriteFrameImage sPicTable_ShadowSmall[] = { gFieldEffectObjectPic_ShadowSmall, 0x20 };
-static const struct SpriteFrameImage sPicTable_ShadowMedium[] = { gFieldEffectObjectPic_ShadowMedium, 0x40 };
-static const struct SpriteFrameImage sPicTable_ShadowLarge[] = { gFieldEffectObjectPic_ShadowLarge, 0x80 };
-static const struct SpriteFrameImage sPicTable_ShadowExtraLarge[] = { gFieldEffectObjectPic_ShadowExtraLarge, 0x400 };
-
-static const struct SpriteTemplate sSpriteTemplate_ShadowSmall =
-{
-    .tileTag = FLDEFF_TILE_TAG_SHADOW_SMALL,
-    .paletteTag = PALTAG_WEATHER,
-    .oam = &gObjectEventBaseOam_8x8,
-    .anims = sAnimTable_Shadow,
-    .images = sPicTable_ShadowSmall,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_Shadow,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_ShadowMedium =
-{
-    .tileTag = FLDEFF_TILE_TAG_SHADOW_MEDIUM,
-    .paletteTag = PALTAG_WEATHER,
-    .oam = &gObjectEventBaseOam_16x8,
-    .anims = sAnimTable_Shadow,
-    .images = sPicTable_ShadowMedium,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_Shadow,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_ShadowLarge =
-{
-    .tileTag = FLDEFF_TILE_TAG_SHADOW_LARGE,
-    .paletteTag = PALTAG_WEATHER,
-    .oam = &gObjectEventBaseOam_32x8,
-    .anims = sAnimTable_Shadow,
-    .images = sPicTable_ShadowLarge,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_Shadow,
-};
-
-static const struct SpriteTemplate sSpriteTemplate_ShadowExtraLarge =
-{
-    .tileTag = FLDEFF_TILE_TAG_SHADOW_EXTRA_LARGE,
-    .paletteTag = PALTAG_WEATHER,
-    .oam = &gObjectEventBaseOam_64x32,
-    .anims = sAnimTable_Shadow,
-    .images = sPicTable_ShadowExtraLarge,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCB_Shadow,
-};
-
-static const struct SpriteTemplate *const sShadowsTemplatePointers[] = {
-    [SHADOW_SIZE_S]  = &sSpriteTemplate_ShadowSmall,
-    [SHADOW_SIZE_M]  = &sSpriteTemplate_ShadowMedium,
-    [SHADOW_SIZE_L]  = &sSpriteTemplate_ShadowLarge,
-    [SHADOW_SIZE_XL] = &sSpriteTemplate_ShadowExtraLarge
-};
-
-static const u16 sShadowVerticalOffsets[] = {
-    [SHADOW_SIZE_S]  =  4,
-    [SHADOW_SIZE_M]  =  4,
-    [SHADOW_SIZE_L]  =  4,
-    [SHADOW_SIZE_XL] = 16
-};
-
-static u32 FldEff_Shadow(void)
-{
-    s32 i;
-    u32 objectEventId, spriteId;
-    const struct ObjectEventGraphicsInfo * graphicsInfo;
-    
-    // Search backwards, bc of CreateSpriteAtEnd
-    for (i = MAX_SPRITES - 1; i > -1; i--)
-    {
-        // Check if a shadow sprite already exists
-        if (gSprites[i].callback == SpriteCB_Shadow && gSprites[i].data[0] == gFieldEffectArguments[0] && gSprites[i].data[1] == gFieldEffectArguments[1]
-        && gSprites[i].data[2] == gFieldEffectArguments[2])
-            return 0;
-    }
-    objectEventId = GetObjectEventIdByLocalIdAndMap(gFieldEffectArguments[0], gFieldEffectArguments[1], gFieldEffectArguments[2]);
-    graphicsInfo = GetObjectEventGraphicsInfo(gObjectEvents[objectEventId].graphicsId);
-    
-    // Don't create shadow for this obj event
-    if (graphicsInfo->shadowSize == SHADOW_NONE)
-        return 0;
-    
-    LoadSpriteSheetByTemplate(sShadowsTemplatePointers[graphicsInfo->shadowSize]);
-    spriteId = CreateSpriteAtEnd(sShadowsTemplatePointers[graphicsInfo->shadowSize], 0, 0, 0x94);
-    
-    if (spriteId != MAX_SPRITES)
-    {
-        gSprites[spriteId].coordOffsetEnabled = TRUE;
-        gSprites[spriteId].oam.objMode = ST_OAM_OBJ_BLEND;
-        gSprites[spriteId].data[0] = gFieldEffectArguments[0];
-        gSprites[spriteId].data[1] = gFieldEffectArguments[1];
-        gSprites[spriteId].data[2] = gFieldEffectArguments[2];
-        gSprites[spriteId].data[3] = (graphicsInfo->height >> 1) - sShadowVerticalOffsets[graphicsInfo->shadowSize];
-    }
-    return 0;
-}
-
-static void SpriteCB_Shadow(struct Sprite * sprite)
-{
-    u8 objectEventId;
-
-    if (TryGetObjectEventIdByLocalIdAndMap(sprite->data[0], sprite->data[1], sprite->data[2], &objectEventId))
-        FieldEffectStop(sprite, FLDEFF_SHADOW);
-    else
-    {
-        struct ObjectEvent *objectEvent = &gObjectEvents[objectEventId];
-        struct Sprite *linkedSprite = &gSprites[objectEvent->spriteId];
-        
-        sprite->oam.priority = linkedSprite->oam.priority;
-        sprite->x = linkedSprite->x;
-        sprite->y = linkedSprite->y + sprite->data[3];
-        sprite->invisible = linkedSprite->invisible;
-        
-        if (objectEvent->jumpDone)
-        {
-            objectEvent->jumpDone = FALSE;
-            objectEvent->noShadow = TRUE;
-        }
-        
-        if (!objectEvent->active || objectEvent->noShadow || objectEvent->inHotSprings || objectEvent->inSandPile || gWeatherPtr->noShadows
-        || MetatileBehavior_IsPokeGrass(objectEvent->currentMetatileBehavior) || MetatileBehavior_IsSurfable(objectEvent->currentMetatileBehavior)
-        || MetatileBehavior_IsReflective(objectEvent->currentMetatileBehavior) || MetatileBehavior_IsPuddle(objectEvent->currentMetatileBehavior)
-        || MetatileBehavior_IsSurfable(objectEvent->previousMetatileBehavior) || MetatileBehavior_IsReflective(objectEvent->previousMetatileBehavior))
-            FieldEffectStop(sprite, FLDEFF_SHADOW);
-    }
-}
-
-void SetUpShadow(struct ObjectEvent *objectEvent)
-{
-    gFieldEffectArguments[0] = objectEvent->localId;
-    gFieldEffectArguments[1] = objectEvent->mapNum;
-    gFieldEffectArguments[2] = objectEvent->mapGroup;
-    FldEff_Shadow();
-}
 
 ///////////////////////
 // FLDEFF_TALL_GRASS //
@@ -581,7 +428,7 @@ static void SpriteCB_TallGrass(struct Sprite * sprite)
     u8 localId;
     u8 mapNum = sprite->data[5] >> 8;
     u8 mapGroup = sprite->data[5];
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (gCamera.active && (gSaveBlock1Ptr->location.mapNum != mapNum || gSaveBlock1Ptr->location.mapGroup != mapGroup))
     {
@@ -1518,7 +1365,7 @@ static void UseSurfEffect_2(struct Task * task)
 
     if (!ObjectEventIsMovementOverridden(objectEvent) || ObjectEventClearHeldMovementIfFinished(objectEvent))
     {
-        StartPlayerAvatarSummonMonForFieldMoveAnim();
+        StartObjectEventSpecialAnimation(objectEvent, ANIM_FIELD_MOVE, NULL);
         ObjectEventSetHeldMovement(objectEvent, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
         task->data[0]++;
     }
@@ -1944,7 +1791,7 @@ static u32 FldEff_Splash(void)
 
 static void SpriteCB_Splash(struct Sprite * sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (sprite->animEnded || TryGetObjectEventIdByLocalIdAndMap(sprite->data[0], sprite->data[1], sprite->data[2], &objectEventId))
         FieldEffectStop(sprite, FLDEFF_SPLASH);
@@ -2086,7 +1933,7 @@ static void SpriteCB_LongGrass(struct Sprite *sprite)
     u8 localId;
     u8 mapNum = sprite->data[5] >> 8;
     u8 mapGroup = sprite->data[5];
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (gCamera.active && (gSaveBlock1Ptr->location.mapNum != mapNum || gSaveBlock1Ptr->location.mapGroup != mapGroup))
     {
@@ -2954,7 +2801,7 @@ static void Task_MoveDeoxysRock_Step(u32 taskId);
 static u32 FldEff_MoveDeoxysRock(void)
 {
     u32 taskId;
-    u8 objectEventIdBuffer;
+    u32 objectEventIdBuffer;
     s32 x;
     s32 y;
 
@@ -3084,7 +2931,7 @@ static const struct SpriteTemplate sUnknown_83CC2A0 = {
 static u32 FldEff_DestroyDeoxysRock(void)
 {
     u32 taskId;
-    u8 objectEventIdBuffer;
+    u32 objectEventIdBuffer;
     
     if (!TryGetObjectEventIdByLocalIdAndMap(gFieldEffectArguments[0], gFieldEffectArguments[1], gFieldEffectArguments[2], &objectEventIdBuffer))
     {
@@ -3272,7 +3119,7 @@ static const struct SpriteTemplate sSpriteTemplate_TreeDisguise =
 static u32 ShowDisguiseFieldEffect(u32 fldEff, const struct SpriteTemplate *spriteTemplate)
 {
     u32 spriteId;
-    u8 objEventId;
+    u32 objEventId;
     struct Sprite * sprite;
 
     if (TryGetObjectEventIdByLocalIdAndMap(gFieldEffectArguments[0], gFieldEffectArguments[1], gFieldEffectArguments[2], &objEventId))
@@ -3302,7 +3149,7 @@ static u32 FldEff_TreeDisguise(void)
 
 static void SpriteCB_Disguise(struct Sprite *sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     struct Sprite * linkedSprite;
 
     if (TryGetObjectEventIdByLocalIdAndMap(sprite->data[2], sprite->data[3], sprite->data[4], &objectEventId))
@@ -3597,7 +3444,7 @@ static void UseFlyEffect_1(struct Task * task)
         task->data[15] = gPlayerAvatar.flags;
         gPlayerAvatar.preventStep = TRUE;
         SetPlayerAvatarStateMask(PLAYER_AVATAR_FLAG_ON_FOOT);
-        StartPlayerAvatarSummonMonForFieldMoveAnim();
+        StartObjectEventSpecialAnimation(objectEvent, ANIM_FIELD_MOVE, NULL);
         ObjectEventSetHeldMovement(objectEvent, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
         task->data[0]++;
     }
@@ -3974,7 +3821,7 @@ static void FlyInEffect_4(struct Task * task)
         sprite->y2 = 0;
         sprite->coordOffsetEnabled = TRUE;
         
-        StartPlayerAvatarSummonMonForFieldMoveAnim();
+        StartObjectEventSpecialAnimation(objectEvent, ANIM_FIELD_MOVE, NULL);
         ObjectEventSetHeldMovement(objectEvent, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
         
         task->data[0]++;
@@ -4172,7 +4019,7 @@ static u32 FldEff_QuestionMarkIcon(void)
 
 static void SpriteCB_FeetInFlowingWater(struct Sprite * sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (TryGetObjectEventIdByLocalIdAndMap(sprite->data[0], sprite->data[1], sprite->data[2], &objectEventId) || !gObjectEvents[objectEventId].inShallowFlowingWater)
         FieldEffectStop(sprite, FLDEFF_FEET_IN_FLOWING_WATER);
@@ -4432,7 +4279,7 @@ static u32 FldEff_SandPile(void)
 
 static void SpriteCB_SandPile(struct Sprite *sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     s16 x, y;
 
     if (TryGetObjectEventIdByLocalIdAndMap(sprite->data[0], sprite->data[1], sprite->data[2], &objectEventId) || !gObjectEvents[objectEventId].inSandPile)
@@ -4454,76 +4301,6 @@ static void SpriteCB_SandPile(struct Sprite *sprite)
         sprite->y = y;
         sprite->subpriority = gSprites[gObjectEvents[objectEventId].spriteId].subpriority;
         UpdateObjectEventSpriteVisibility(sprite, FALSE);
-    }
-}
-
-//////////////////////////
-// FLDEFF_USE_VS_SEEKER //
-//////////////////////////
-
-static void Task_FldEffUseVsSeeker(u32 taskId);
-static void UseVsSeekerEffect_1(struct Task * task);
-static void UseVsSeekerEffect_2(struct Task * task);
-static void UseVsSeekerEffect_3(struct Task * task);
-static void UseVsSeekerEffect_4(struct Task * task);
-
-static void (*const sUseVsSeekerEffectFuncs[])(struct Task * task) = {
-    UseVsSeekerEffect_1,
-    UseVsSeekerEffect_2,
-    UseVsSeekerEffect_3,
-    UseVsSeekerEffect_4
-};
-
-static u32 FldEff_UseVsSeeker(void)
-{
-    CreateTask(Task_FldEffUseVsSeeker, 0xFF);
-    return 0;
-}
-
-static void Task_FldEffUseVsSeeker(u32 taskId)
-{
-    sUseVsSeekerEffectFuncs[gTasks[taskId].data[0]](&gTasks[taskId]);
-}
-
-static void UseVsSeekerEffect_1(struct Task * task)
-{
-    ScriptContext2_Enable();
-    FreezeObjectEvents();
-    gPlayerAvatar.preventStep = TRUE;
-    task->data[0]++;
-}
-
-static void UseVsSeekerEffect_2(struct Task * task)
-{
-    struct ObjectEvent * playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
-    
-    if (!ObjectEventIsMovementOverridden(playerObj) || ObjectEventClearHeldMovementIfFinished(playerObj))
-    {
-        StartPlayerAvatarVsSeekerAnim();
-        ObjectEventSetHeldMovement(playerObj, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
-        task->data[0]++;
-    }
-}
-
-static void UseVsSeekerEffect_3(struct Task * task)
-{
-    struct ObjectEvent * playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
-    
-    if (ObjectEventClearHeldMovementIfFinished(playerObj))
-    {
-        ReturnPlayerToDefaultGraphicsIdByStateId(playerObj);
-        ObjectEventForceSetHeldMovement(playerObj, GetFaceDirectionMovementAction(playerObj->facingDirection));
-        task->data[0]++;
-    }
-}
-
-static void UseVsSeekerEffect_4(struct Task * task)
-{
-    if (ObjectEventClearHeldMovementIfFinished(&gObjectEvents[gPlayerAvatar.objectEventId]))
-    {
-        gPlayerAvatar.preventStep = FALSE;
-        FieldEffectActiveListRemove(FLDEFF_USE_VS_SEEKER);
-        DestroyTask(FindTaskIdByFunc(Task_FldEffUseVsSeeker));
     }
 }
 
@@ -4587,7 +4364,7 @@ static u32 FldEff_ShortGrass(void)
 
 static void SpriteCB_ShortGrass(struct Sprite * sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     s16 x, y;
 
     if (TryGetObjectEventIdByLocalIdAndMap(sprite->data[0], sprite->data[1], sprite->data[2], &objectEventId) || !gObjectEvents[objectEventId].inShortGrass)
@@ -4671,7 +4448,7 @@ static u32 FldEff_HotSpringsWater(void)
 
 static void SpriteCB_HotSpringsWater(struct Sprite * sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (TryGetObjectEventIdByLocalIdAndMap(sprite->data[0], sprite->data[1], sprite->data[2], &objectEventId) || !gObjectEvents[objectEventId].inHotSprings)
         FieldEffectStop(sprite, FLDEFF_HOT_SPRINGS_WATER);

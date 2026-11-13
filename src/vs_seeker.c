@@ -12,14 +12,13 @@
 #include "field_specials.h"
 #include "item.h"
 #include "item_menu.h"
-#include "field_effect.h"
 #include "script_movement.h"
 #include "battle.h"
 #include "battle_setup.h"
 #include "random.h"
 #include "field_player_avatar.h"
 #include "vs_seeker.h"
-#include "ride_pager.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/maps.h"
@@ -63,7 +62,7 @@ struct VsSeekerTrainerInfo
     u8 objectEventId;
     s16 xCoord;
     s16 yCoord;
-    u8 graphicsId;
+    u16 graphicsId;
 };
 
 struct VsSeekerStruct
@@ -413,7 +412,7 @@ void VsSeekerResetObjectMovementAfterChargeComplete(void)
 {
    u32 i;
    u32 movementType;
-   u8 objEventId;
+   u32 objEventId;
    struct ObjectEventTemplate * templates = gSaveBlock1Ptr->objectEventTemplates;
 
    for (i = 0; i < gMapHeader.events->objectEventCount; i++)
@@ -532,25 +531,23 @@ void Task_VsSeeker_0(u32 taskId)
             DisplayItemMessageOnField(taskId, 2, VSSeeker_Text_NoTrainersWithinRange, Task_ItemUse_CloseMessageBoxAndReturnToField);
             break;
         case VSSEEKER_CAN_USE:
-            if (!TryDismountPokeRide())
-            {
-                Free(sVsSeeker);
-                DisplayItemMessageOnField(taskId, 2, gText_OakForbidsUseOfItemHere, Task_ItemUse_CloseMessageBoxAndReturnToField);
-            }
-            else
-            {
-                FieldEffectStart(FLDEFF_USE_VS_SEEKER);
-                gTasks[taskId].func = Task_VsSeeker_1;
-                gTasks[taskId].data[0] = 15;
-            }
+            ScriptContext2_Enable();
+            FreezeObjectEvents();
+            gPlayerAvatar.preventStep = TRUE;
+            gTasks[taskId].func = Task_VsSeeker_1;
             break;
     }
 }
 
 static void Task_VsSeeker_1(u32 taskId)
 {
-    if (--gTasks[taskId].data[0] == 0)
+    struct ObjectEvent * playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
+    
+    if (!ObjectEventIsMovementOverridden(playerObj) || ObjectEventClearHeldMovementIfFinished(playerObj))
     {
+        StartObjectEventSpecialAnimation(playerObj, ANIM_VS_SEEKER, NULL);
+        ObjectEventSetHeldMovement(playerObj, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
+        
         gTasks[taskId].func = Task_VsSeeker_2;
         gTasks[taskId].data[1] = 16;
     }
@@ -558,6 +555,7 @@ static void Task_VsSeeker_1(u32 taskId)
 
 static void Task_VsSeeker_2(u32 taskId)
 {
+    struct ObjectEvent * playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
     s16 * data = gTasks[taskId].data;
 
     if (data[2] != 2 && --data[1] == 0)
@@ -566,22 +564,36 @@ static void Task_VsSeeker_2(u32 taskId)
         data[1] = 11;
         data[2]++;
     }
-
-    if (!FieldEffectActiveListContains(FLDEFF_USE_VS_SEEKER))
+    
+    switch (data[0])
     {
-        data[1] = 0;
-        data[2] = 0;
-        VsSeekerResetInBagStepCounter();
-        sVsSeeker->responseCode = GetVsSeekerResponseInArea(sVsSeekerData);
-        ScriptMovement_StartObjectMovementScript(0xFF, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sMovementScript_Wait48);
-        gTasks[taskId].func = Task_VsSeeker_3;
+        case 0:
+            if (ObjectEventClearHeldMovementIfFinished(playerObj))
+            {
+                ObjectEventForceSetHeldMovement(playerObj, GetFaceDirectionMovementAction(playerObj->facingDirection));
+                data[0]++;
+            }
+            break;
+        case 1:
+            if (ObjectEventClearHeldMovementIfFinished(playerObj))
+            {
+                data[1] = 0;
+                data[2] = 0;
+                
+                gPlayerAvatar.preventStep = FALSE;
+                VsSeekerResetInBagStepCounter();
+                sVsSeeker->responseCode = GetVsSeekerResponseInArea(sVsSeekerData);
+                ScriptMovement_StartObjectMovementScript(NO_REMATCH_LOCALID, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sMovementScript_Wait48);
+                gTasks[taskId].func = Task_VsSeeker_3;
+            }
+            break;
     }
 }
 
 static void GatherNearbyTrainerInfo(void)
 {
     struct ObjectEventTemplate *templates = gSaveBlock1Ptr->objectEventTemplates;
-    u8 objectEventId = 0;
+    u32 objectEventId = 0;
     u32 vsSeekerObjectIdx = 0;
     s32 objectEventIdx;
 
@@ -716,7 +728,7 @@ static u32 GetVsSeekerResponseInArea(const VsSeekerData * vsSeekerData)
 
 void ClearRematchStateByTrainerId(void)
 {
-    u8 objEventId = 0;
+    u32 objEventId = 0;
     struct ObjectEventTemplate *objectEventTemplates = gSaveBlock1Ptr->objectEventTemplates;
     int vsSeekerDataIdx = LookupVsSeekerOpponentInArray(sVsSeekerData, gTrainerBattleOpponent_A);
 

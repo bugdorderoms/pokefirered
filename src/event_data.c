@@ -3,6 +3,7 @@
 #include "item_menu.h"
 #include "util.h"
 #include "field_player_avatar.h"
+#include "constants/event_objects.h"
 
 #define NUM_SPECIAL_FLAGS (SPECIAL_FLAGS_END - SPECIAL_FLAGS_START + 1)
 #define NUM_TEMP_FLAGS    (TEMP_FLAGS_END - TEMP_FLAGS_START + 1)
@@ -157,7 +158,7 @@ void ResetSpecialVars(void)
     gSpecialVar_LastTalked = 0;
     gSpecialVar_MonBoxId = 0;
     gSpecialVar_MonBoxPos = 0;
-    gSpecialVar_TextColor = 0;
-    gSpecialVar_PrevTextColor = 0;
+    gSpecialVar_TextColor = NPC_TEXT_COLOR_BLUE;
+    gSpecialVar_PrevTextColor = NPC_TEXT_COLOR_BLUE;
     gSpecialVar_0x8014 = 0;
 }

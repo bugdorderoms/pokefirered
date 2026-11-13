@@ -32,6 +32,7 @@
 #include "string_util.h"
 #include "task.h"
 #include "window.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/field_effects.h"
@@ -400,11 +401,13 @@ static void PlayerToPokeRideCallback(u32 taskId)
 
 static void Task_CheckPlayerMovementAndUseRide(u32 taskId)
 {
-    if (!ObjectEventIsMovementOverridden(&gObjectEvents[gPlayerAvatar.objectEventId]) || ObjectEventClearHeldMovementIfFinished(&gObjectEvents[gPlayerAvatar.objectEventId]))
+    struct ObjectEvent *playerObj = &gObjectEvents[gPlayerAvatar.objectEventId];
+    
+    if (!ObjectEventIsMovementOverridden(playerObj) || ObjectEventClearHeldMovementIfFinished(playerObj))
     {
         gUsingRideMon = gTasks[taskId].tSelectedId;
-        StartPlayerAvatarSummonMonForFieldMoveAnim();
-        ObjectEventSetHeldMovement(&gObjectEvents[gPlayerAvatar.objectEventId], MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
+        StartObjectEventSpecialAnimation(playerObj, ANIM_FIELD_MOVE, NULL);
+        ObjectEventSetHeldMovement(playerObj, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
         gTasks[taskId].func = Task_SummonMonWaitPlayerAnim;
     }
 }

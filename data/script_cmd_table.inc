@@ -77,9 +77,9 @@ gScriptCmdTable:: @ 815F9B4
 	.4byte ScrCmd_addpcitem
 	.4byte ScrCmd_checkpcitem
 	.4byte ScrCmd_and_var_to_value
-	.4byte ScrCmd_nop
-	.4byte ScrCmd_nop
-	.4byte ScrCmd_nop
+	.4byte ScrCmd_startobjectanim
+	.4byte ScrCmd_waitobjectanim
+	.4byte ScrCmd_setobjectanimarg
 	.4byte ScrCmd_applymovement
 	.4byte ScrCmd_applymovement_at
 	.4byte ScrCmd_waitmovement
@@ -139,8 +139,8 @@ gScriptCmdTable:: @ 815F9B4
 	.4byte ScrCmd_pokemartdecoration
 	.4byte ScrCmd_pokemartdecoration2
 	.4byte ScrCmd_playslotmachine
-	.4byte ScrCmd_nop
-	.4byte ScrCmd_nop
+	.4byte ScrCmd_startobjectaffineAnim
+	.4byte ScrCmd_endobjectaffineanim
 	.4byte ScrCmd_nop
 	.4byte ScrCmd_nop
 	.4byte ScrCmd_nop

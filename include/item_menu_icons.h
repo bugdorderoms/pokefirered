@@ -27,7 +27,5 @@ void ShakeBagSprite(void);
 const u32 *GetItemIconPic(u32 itemId);
 const u32 *GetItemIconPalette(u32 itemId);
 void CreateBagOrSatchelSprite(u32 animNum);
-void CreateItemIconOnFindMessage(void);
-void DestroyItemIconOnFindMessage(void);
 
 #endif // GUARD_ITEM_MENU_ICONS

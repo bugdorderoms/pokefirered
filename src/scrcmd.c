@@ -13,6 +13,7 @@
 #include "field_player_avatar.h"
 #include "script_movement.h"
 #include "event_object_movement.h"
+#include "event_object_special_animations.h"
 #include "event_object_lock.h"
 #include "field_message_box.h"
 #include "rtc.h"
@@ -33,8 +34,10 @@
 #include "slot_machine.h"
 #include "field_effect.h"
 #include "fieldmap.h"
+#include "util.h"
 #include "field_door.h"
 #include "constants/event_objects.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/moves.h"
 
@@ -83,7 +86,8 @@ static bool32 WaitPlayerForFindItemAnim(void)
     
     if (!ObjectEventIsMovementOverridden(playerObj) || ObjectEventClearHeldMovementIfFinished(playerObj))
     {
-        StartPlayerAvatarSummonMonForFieldMoveAnim();
+        StartObjectEventSpecialAnimation(playerObj, ANIM_FIELD_MOVE, gObjectEventAnimTable_PlayerFindItem);
+        SetObjectEventAnimArg(playerObj, 0, gSpecialVar_0x8009);
         ObjectEventSetHeldMovement(playerObj, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
         return TRUE;
     }
@@ -110,7 +114,6 @@ static void Task_EndPlayerFindItemAnim(u32 taskId)
         case 0:
             if (ObjectEventClearHeldMovementIfFinished(playerObj))
             {
-                ReturnPlayerToDefaultGraphicsIdByStateId(playerObj);
                 ObjectEventForceSetHeldMovement(playerObj, GetFaceDirectionMovementAction(playerObj->facingDirection));
                 ++gTasks[taskId].data[0];
             }
@@ -140,6 +143,99 @@ bool32 ScrCmd_endplayerfinditemanim(struct ScriptContext * ctx)
     SetupNativeScript(ctx, EndPlayerFindItemAnim);
 
     return TRUE;
+}
+
+static void Task_WaitObjectEventAnimStart(u32 taskId)
+{
+    struct ObjectEvent *objectEvent = &gObjectEvents[gTasks[taskId].data[0]];
+    const ObjectEventAnimFunc *callback;
+    
+    if (gTasks[taskId].data[2])
+    {
+        if (ObjectEventIsMovementOverridden(objectEvent) && !ObjectEventClearHeldMovementIfFinished(objectEvent))
+            return;
+    }
+    else
+    {
+        if (ObjectEventIsHeldMovementActive(objectEvent) && !ObjectEventClearHeldMovementIfFinished(objectEvent))
+            return;
+    }
+    LoadWordFromTwoHalfwords((u16*)&gTasks[taskId].data[3], (uintptr_t *)&callback);
+    
+    if (StartObjectEventSpecialAnimation(objectEvent, gTasks[taskId].data[1], callback))
+        ObjectEventSetHeldMovement(objectEvent, MOVEMENT_ACTION_START_SPECIAL_ANIM);
+    
+    DestroyTask(taskId);
+}
+
+static bool32 WaitForObjectEventAnimStart(void)
+{
+    return !FuncIsActiveTask(Task_WaitObjectEventAnimStart);
+}
+
+bool32 ScrCmd_startobjectanim(struct ScriptContext * ctx)
+{
+    CMD_ARGS(u16 localId, u16 animId, const ObjectEventAnimFunc *callback);
+    
+    u32 localId = VarGet(cmd->localId);
+    u32 taskId = CreateTask(Task_WaitObjectEventAnimStart, 80);
+    
+    gTasks[taskId].data[0] = GetObjectEventIdByLocalIdAndMap(localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    gTasks[taskId].data[1] = VarGet(cmd->animId);
+    gTasks[taskId].data[2] = (localId == LOCALID_PLAYER);
+    StoreWordInTwoHalfwords((u16*)&gTasks[taskId].data[3], (u32)cmd->callback);
+    
+    if (gTasks[taskId].data[2])
+    {
+        ScriptContext2_Enable();
+        gPlayerAvatar.preventStep = TRUE;
+    }
+    SetupNativeScript(ctx, WaitForObjectEventAnimStart);
+    
+    return TRUE;
+}
+
+static void Task_WaitObjectEventAnimEnd(u32 taskId)
+{
+    if (!gObjectEvents[gTasks[taskId].data[0]].specialAnimRunning)
+    {
+        if (gTasks[taskId].data[1] == LOCALID_PLAYER)
+            gPlayerAvatar.preventStep = FALSE;
+        
+        DestroyTask(taskId);
+    }
+}
+
+static bool32 WaitForObjectEventAnimEnd(void)
+{
+    return !FuncIsActiveTask(Task_WaitObjectEventAnimEnd);
+}
+
+bool32 ScrCmd_waitobjectanim(struct ScriptContext * ctx)
+{
+    CMD_ARGS(u16 localId);
+    
+    u32 localId = VarGet(cmd->localId);
+    u32 taskId = CreateTask(Task_WaitObjectEventAnimEnd, 80);
+    
+    gTasks[taskId].data[0] = GetObjectEventIdByLocalIdAndMap(localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    gTasks[taskId].data[1] = localId;
+    
+    SetupNativeScript(ctx, WaitForObjectEventAnimEnd);
+    
+    return TRUE;
+}
+
+bool32 ScrCmd_setobjectanimarg(struct ScriptContext * ctx)
+{
+    CMD_ARGS(u16 localId, u8 argId, u16 value);
+    
+    u32 objectEventId = GetObjectEventIdByLocalIdAndMap(VarGet(cmd->localId), gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    
+    if (gObjectEvents[objectEventId].specialAnimRunning)
+        SetObjectEventAnimArg(&gObjectEvents[objectEventId], cmd->argId, VarGet(cmd->value));
+    
+    return FALSE;
 }
 
 bool32 ScrCmd_end(struct ScriptContext * ctx)
@@ -1182,8 +1278,8 @@ bool32 ScrCmd_setobjectmovementtype(struct ScriptContext * ctx)
 
 bool32 ScrCmd_createvobject(struct ScriptContext * ctx)
 {
-    CMD_ARGS(u8 graphicsId, u8 unknown, u16 x, u16 y, u8 elevation, u8 direction);
-    sprite_new(cmd->graphicsId, cmd->unknown, VarGet(cmd->x), VarGet(cmd->y), cmd->elevation, cmd->direction);
+    CMD_ARGS(u16 graphicsId, u8 id, u16 x, u16 y, u8 elevation, u8 direction);
+    sprite_new(cmd->graphicsId, cmd->id, VarGet(cmd->x), VarGet(cmd->y), cmd->elevation, cmd->direction);
     return FALSE;
 }
 
@@ -1757,6 +1853,38 @@ bool32 ScrCmd_playslotmachine(struct ScriptContext * ctx)
     
     PlaySlotMachine(VarGet(cmd->index), CB2_ReturnToFieldContinueScriptPlayMapMusic);
     ScriptContext1_Stop();
+    
+    return TRUE;
+}
+
+bool32 ScrCmd_startobjectaffineAnim(struct ScriptContext * ctx)
+{
+    CMD_ARGS(u16 localId, u8 affineMode, const union AffineAnimCmd *const *affineAnimTable);
+    
+    u32 objectEventId = GetObjectEventIdByLocalIdAndMap(VarGet(cmd->localId), gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    
+    InitObjectEventAffineAnim(&gSprites[gObjectEvents[objectEventId].spriteId], cmd->affineMode, cmd->affineAnimTable);
+    
+    return FALSE;
+}
+
+static void Task_WaitObjectEventAffineAnim(u32 taskId)
+{
+    if (ClearObjectEventAffineAnim(&gSprites[gObjectEvents[gTasks[taskId].data[0]].spriteId]))
+        DestroyTask(taskId);
+}
+
+static bool32 WaitForObjectAffineAnim(void)
+{
+    return !FuncIsActiveTask(Task_WaitObjectEventAffineAnim);
+}
+
+bool32 ScrCmd_endobjectaffineanim(struct ScriptContext * ctx)
+{
+    CMD_ARGS(u16 localId);
+    
+    gTasks[CreateTask(Task_WaitObjectEventAffineAnim, 80)].data[0] = GetObjectEventIdByLocalIdAndMap(VarGet(cmd->localId), gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup);
+    SetupNativeScript(ctx, WaitForObjectAffineAnim);
     
     return TRUE;
 }

@@ -100,7 +100,7 @@ static void Task_SSAnneInit(u32 taskId)
 static void Task_SSAnneRun(u32 taskId)
 {
     s16 * data = gTasks[taskId].data;
-    u8 objectEventId;
+    u32 objectEventId;
     struct ObjectEvent * boatObject;
     s16 x;
 
@@ -142,10 +142,9 @@ static void Task_SSAnneFinish(u32 taskId)
 
 static void CreateWakeBehindBoat(void)
 {
-    u8 objectEventId;
     struct ObjectEvent * boatObject;
     u16 x;
-    u32 spriteId;
+    u32 spriteId, objectEventId;
 
     TryGetObjectEventIdByLocalIdAndMap(1, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &objectEventId);
     boatObject = &gObjectEvents[objectEventId];
@@ -157,7 +156,7 @@ static void CreateWakeBehindBoat(void)
 
 static void WakeSpriteCallback(struct Sprite * sprite)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     struct ObjectEvent * boatObject;
     u16 x;
 
@@ -174,10 +173,9 @@ static void WakeSpriteCallback(struct Sprite * sprite)
 
 static void CreateSmokeSprite(void)
 {
-    u8 objectEventId;
     struct ObjectEvent * boatObject;
     u16 x;
-    u32 spriteId;
+    u32 spriteId, objectEventId;
 
     TryGetObjectEventIdByLocalIdAndMap(1, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &objectEventId);
     boatObject = &gObjectEvents[objectEventId];

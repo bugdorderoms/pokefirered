@@ -4,7 +4,7 @@
 #define FLDEFF_EXCLAMATION_MARK_ICON     0
 #define FLDEFF_USE_CUT_ON_GRASS          1
 #define FLDEFF_USE_CUT_ON_TREE           2
-#define FLDEFF_SHADOW                    3
+#define FLDEFF_HALL_OF_FAME_RECORD       3
 #define FLDEFF_TALL_GRASS                4
 #define FLDEFF_RIPPLE                    5
 #define FLDEFF_FIELD_MOVE_SHOW_MON       6
@@ -41,25 +41,23 @@
 #define FLDEFF_SMILEY_FACE_ICON          37
 #define FLDEFF_USE_DIG                   38
 #define FLDEFF_SAND_PILE                 39
-#define FLDEFF_USE_VS_SEEKER             40
-#define FLDEFF_SHORT_GRASS               41
-#define FLDEFF_HOT_SPRINGS_WATER         42
-#define FLDEFF_USE_WATERFALL             43
-#define FLDEFF_USE_DIVE                  44
-#define FLDEFF_PHOTO_FLASH               45
-#define FLDEFF_X_ICON                    46
-#define FLDEFF_CAVE_DUST                 47
-#define FLDEFF_SNOW_FOOTPRINTS           48
-#define FLDEFF_POP_OUT_OF_ASH            49
-#define FLDEFF_LAVARIDGE_GYM_WARP        50 // For the ash puff effect when warping off the B1F ash tiles
-#define FLDEFF_SWEET_SCENT               51
-#define FLDEFF_USE_TELEPORT              52
-#define FLDEFF_BUBBLES                   53
-#define FLDEFF_SPARKLE                   54
-#define FLDEFF_CUT_GRASS                 55
-#define FLDEFF_FIELD_MOVE_SHOW_MON_INIT  56
-#define FLDEFF_HALL_OF_FAME_RECORD       57
-#define FLDEFF_COUNT                     58
+#define FLDEFF_SHORT_GRASS               40
+#define FLDEFF_HOT_SPRINGS_WATER         41
+#define FLDEFF_USE_WATERFALL             42
+#define FLDEFF_USE_DIVE                  43
+#define FLDEFF_PHOTO_FLASH               44
+#define FLDEFF_X_ICON                    45
+#define FLDEFF_CAVE_DUST                 46
+#define FLDEFF_SNOW_FOOTPRINTS           47
+#define FLDEFF_POP_OUT_OF_ASH            48
+#define FLDEFF_LAVARIDGE_GYM_WARP        49 // For the ash puff effect when warping off the B1F ash tiles
+#define FLDEFF_SWEET_SCENT               50
+#define FLDEFF_USE_TELEPORT              51
+#define FLDEFF_BUBBLES                   52
+#define FLDEFF_SPARKLE                   53
+#define FLDEFF_CUT_GRASS                 54
+#define FLDEFF_FIELD_MOVE_SHOW_MON_INIT  55
+#define FLDEFF_COUNT                     56
 
 #define FLDEFF_PAL_TAG_CUT_GRASS          0x1000
 #define FLDEFF_PAL_TAG_GENERAL_0          0x1004

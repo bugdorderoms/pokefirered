@@ -2,6 +2,7 @@
 #include "gflib.h"
 #include "event_data.h"
 #include "event_object_movement.h"
+#include "event_object_special_animations.h"
 #include "fldeff.h"
 #include "field_camera.h"
 #include "field_control_avatar.h"
@@ -18,10 +19,13 @@
 #include "trainer_see.h"
 #include "trig.h"
 #include "constants/maps.h"
+#include "constants/event_object_animation.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
 #include "constants/trainer_types.h"
 #include "constants/map_event_ids.h"
+
+#define MAX_OBJECT_EVENT_ANIMS 10
 
 static void MoveCoordsInDirection(u32, s16 *, s16 *, s16, s16);
 static bool32 ObjectEventExecSingleMovementAction(struct ObjectEvent *, struct Sprite *);
@@ -66,7 +70,7 @@ static void DoGroundEffects_OnBeginStep(struct ObjectEvent*, struct Sprite*);
 static void DoGroundEffects_OnFinishStep(struct ObjectEvent*, struct Sprite*);
 static u32 GetObjectEventIdByLocalId(u32);
 static u32 GetObjectEventIdByLocalIdAndMapInternal(u32, u32, u32);
-static bool32 GetAvailableObjectEventId(u32, u32, u32, u8 *);
+static bool32 GetAvailableObjectEventId(u32, u32, u32, u32 *);
 static void SetObjectEventDynamicGraphicsId(struct ObjectEvent *);
 static u32 GetObjectEventFlagIdByObjectEventId(u32);
 static void UpdateObjectEventVisibility(struct ObjectEvent *, struct Sprite *);
@@ -76,6 +80,7 @@ static struct ObjectEventTemplate *GetObjectEventTemplateByLocalIdAndMap(u32, u3
 static void RemoveObjectEventIfOutsideView(struct ObjectEvent *);
 static void ReloadMapObjectWithOffset(u32 objectEventId, s16 x, s16 y);
 static void SetPlayerAvatarObjectEventIdAndObjectId(u32, u32);
+static bool32 RunObjectEventSpecialAnimation(struct ObjectEvent *objectEvent, struct Sprite *sprite);
 static void sub_805EFF4(struct ObjectEvent *);
 static void ObjectCB_CameraObject(struct Sprite *);
 static void CameraObject_0(struct Sprite *);
@@ -152,6 +157,9 @@ static void MovementType_VsSeeker4E(struct Sprite *);
 static void MovementType_VsSeeker4F(struct Sprite *);
 static void MovementType_WanderAroundSlowest(struct Sprite *);
 static void MovementType_UpdateLightbulb(struct Sprite *);
+
+static EWRAM_DATA struct ObjectEventAnim sObjectEventAnims[MAX_OBJECT_EVENT_ANIMS] = {0};
+static EWRAM_DATA u8 sObjectEventAnimsCount = 0;
 
 #define movement_type_def(setup, table)                                                          \
 static bool32 setup##_callback(struct ObjectEvent *, struct Sprite *);                           \
@@ -996,7 +1004,7 @@ u32 GetObjectEventIdByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroupId)
     return localId < OBJ_EVENT_ID_PLAYER ? GetObjectEventIdByLocalIdAndMapInternal(localId, mapNum, mapGroupId) : GetObjectEventIdByLocalId(localId);
 }
 
-bool32 TryGetObjectEventIdByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroupId, u8 *objectEventId)
+bool32 TryGetObjectEventIdByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroupId, u32 *objectEventId)
 {
     *objectEventId = GetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroupId);
     return (*objectEventId == OBJECT_EVENTS_COUNT);
@@ -1042,7 +1050,7 @@ static u32 InitObjectEventStateFromTemplate(struct ObjectEventTemplate *template
 {
     struct ObjectEvent *objectEvent;
     const struct MapHeader *mapHeader;
-    u8 objectEventId;
+    u32 objectEventId;
     bool32 isClone;
     u32 localId;
     s16 x;
@@ -1222,7 +1230,7 @@ static void SetHideObstacleFlag(struct ObjectEventTemplate *template)
 // Looks for an empty slot.
 // Returns FALSE and the location of the available slot in *objectEventId.
 // If no slots are available, or if the object is already loaded, returns TRUE.
-static bool32 GetAvailableObjectEventId(u32 localId, u32 mapNum, u32 mapGroup, u8 *objectEventId)
+static bool32 GetAvailableObjectEventId(u32 localId, u32 mapNum, u32 mapGroup, u32 *objectEventId)
 {
     u32 i;
 
@@ -1263,7 +1271,7 @@ static void RemoveObjectEvent(struct ObjectEvent *objectEvent)
 
 void RemoveObjectEventByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
     {
@@ -1290,15 +1298,13 @@ static void UpdateSpecialObjectEvents(struct ObjectEvent *objectEvent, struct Sp
     {
         objectEvent->fixedPriority = TRUE;
         sprite->oam.priority = 1;
-        
         sprite->oam.objMode = ST_OAM_OBJ_BLEND;
-        
-        sprite->oam.affineMode = ST_OAM_AFFINE_NORMAL;
-        sprite->subspriteMode = SUBSPRITES_OFF;
-        InitSpriteAffineAnim(sprite);
     }
     else if (graphicsId == OBJ_EVENT_GFX_RAID_DEN)
         StartSpriteAnim(sprite, IsRaidClearedFlagSet() ? ANIM_STAY_STILL : ANIM_ACTIVATE_RAID_DEN);
+    
+    if (sprite->affineAnims != gDummySpriteAffineAnimTable)
+        InitObjectEventAffineAnim(sprite, ST_OAM_AFFINE_NORMAL, sprite->affineAnims);
 }
 
 static u32 TrySetupObjectEventSprite(struct ObjectEventTemplate *objectEventTemplate, struct SpriteTemplate *spriteTemplate, u32 mapNum, u32 mapGroup, s16 cameraX, s16 cameraY)
@@ -1339,6 +1345,8 @@ static u32 TrySetupObjectEventSprite(struct ObjectEventTemplate *objectEventTemp
     sprite->data[0] = objectEventId;
     objectEvent->spriteId = spriteId;
     objectEvent->inanimate = graphicsInfo->inanimate;
+    
+    SetUpShadow(objectEventId, objectEvent);
     
     if (!objectEvent->inanimate)
         StartSpriteAnim(sprite, GetFaceDirectionAnimNum(objectEvent->facingDirection));
@@ -1661,6 +1669,8 @@ static void ReloadMapObjectWithOffset(u32 objectEventId, s16 x, s16 y)
         sprite->data[0] = objectEventId;
         objectEvent->spriteId = spriteId;
         
+        SetUpShadow(objectEventId, objectEvent);
+        
         if (!objectEvent->inanimate && objectEvent->movementType != MOVEMENT_TYPE_PLAYER)
             StartSpriteAnim(sprite, GetFaceDirectionAnimNum(objectEvent->facingDirection));
 
@@ -1681,24 +1691,6 @@ static void sub_805EFF4(struct ObjectEvent *objectEvent)
     objectEvent->inSandPile = FALSE;
     objectEvent->inHotSprings = FALSE;
     ObjectEventClearHeldMovement(objectEvent);
-}
-
-void ReturnPlayerToDefaultGraphicsIdByStateId(struct ObjectEvent *playerObj)
-{
-    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ACRO_BIKE | PLAYER_AVATAR_FLAG_MACH_BIKE))
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_BIKE));
-    else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING))
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_RIDE));
-    else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_TAUROS_RIDE))
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_TAUROS_RIDE));
-    else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_STOUTLAND_RIDE))
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_STOUTLAND_RIDE));
-    else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MUDSDALE_RIDE))
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_MUDSDALE_RIDE));
-    else if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACHAMP_RIDE))
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_MACHAMP_RIDE));
-    else
-        ObjectEventSetGraphicsId(playerObj, GetPlayerAvatarGraphicsIdByStateId(PLAYER_AVATAR_GFX_NORMAL));
 }
 
 static void SetPlayerAvatarObjectEventIdAndObjectId(u32 objectEventId, u32 spriteId)
@@ -1766,7 +1758,7 @@ void ObjectEventTurn(struct ObjectEvent *objectEvent, u32 direction)
 
 void ObjectEventTurnByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup, u32 direction)
 {
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
         ObjectEventTurn(&gObjectEvents[objectEventId], direction);
@@ -1791,7 +1783,7 @@ static void SetObjectEventDynamicGraphicsId(struct ObjectEvent *objectEvent)
 
 void ShowOrHideObjectByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup, bool32 state)
 {
-    u8 objectEventId;
+    u32 objectEventId;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
         gObjectEvents[objectEventId].invisible = state;
@@ -1807,7 +1799,7 @@ void EnableObjectGroundEffectsByXY(s16 x, s16 y)
 
 void SetObjectPriorityByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup, u32 subpriority)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     struct ObjectEvent *objectEvent;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
@@ -1821,7 +1813,7 @@ void SetObjectPriorityByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup, u32
 
 void UnfixObjectPriorityByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     struct ObjectEvent *objectEvent;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
@@ -1834,7 +1826,7 @@ void UnfixObjectPriorityByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup)
 
 void SetObjectPositionByLocalIdAndMap(u32 localId, u32 mapNum, u32 mapGroup, s16 x, s16 y)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     struct Sprite *sprite;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
@@ -1900,7 +1892,7 @@ void MoveObjectEventToMapCoords(struct ObjectEvent *objectEvent, s16 x, s16 y)
 
 void TryMoveObjectEventToMapCoords(u32 localId, u32 mapNum, u32 mapGroup, s16 x, s16 y)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
     {
@@ -2165,7 +2157,7 @@ void OverrideMovementTypeForObjectEvent(const struct ObjectEvent *objectEvent, u
 
 void TryOverrideObjectEventTemplateCoords(u32 localId, u32 mapNum, u32 mapGroup)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     
     if (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId))
         OverrideTemplateCoordsForObjectEvent(&gObjectEvents[objectEventId]);
@@ -4003,57 +3995,34 @@ u32 GetRunningDirectionAnimNum(u32 direction)
     return sRunningDirectionAnimNums[direction];
 }
 
-static const struct StepAnimTable *sub_8063530(const union AnimCmd *const *anims)
-{
-    const struct StepAnimTable *retval;
-
-    for (retval = sStepAnimTables; retval->anims != NULL; retval++)
-    {
-        if (retval->anims == anims)
-            return retval;
-    }
-    return NULL;
-}
-
 void npc_apply_anim_looping(struct ObjectEvent *objectEvent, struct Sprite *sprite, u32 animNum)
 {
-    const struct StepAnimTable *unk83A3698;
-
     if (!objectEvent->inanimate)
     {
         sprite->animNum = animNum;
         
-        unk83A3698 = sub_8063530(sprite->anims);
-        if (unk83A3698 != NULL)
-        {
-            if (sprite->animCmdIndex == unk83A3698->animPos[0])
-                sprite->animCmdIndex = unk83A3698->animPos[3];
-            else if (sprite->animCmdIndex == unk83A3698->animPos[1])
-                sprite->animCmdIndex = unk83A3698->animPos[2];
-        }
+        if (sprite->animCmdIndex == 1)
+            sprite->animCmdIndex = 2;
+        else if (sprite->animCmdIndex == 3)
+            sprite->animCmdIndex = 0;
+        
         SeekSpriteAnim(sprite, sprite->animCmdIndex);
     }
 }
 
 void obj_npc_animation_step(struct ObjectEvent *objectEvent, struct Sprite *sprite, u32 animNum)
 {
-    const struct StepAnimTable *unk83A3698;
-
     if (!objectEvent->inanimate)
     {
         u32 animPos;
 
         sprite->animNum = animNum;
         
-        unk83A3698 = sub_8063530(sprite->anims);
-        if (unk83A3698 != NULL)
-        {
-            animPos = unk83A3698->animPos[1];
-            if (sprite->animCmdIndex <= unk83A3698->animPos[0])
-                animPos = unk83A3698->animPos[0];
-            
-            SeekSpriteAnim(sprite, animPos);
-        }
+        animPos = 3;
+        if (sprite->animCmdIndex <= 1)
+            animPos = 1;
+        
+        SeekSpriteAnim(sprite, animPos);
     }
 }
 
@@ -4178,7 +4147,7 @@ static bool32 DoesObjectCollideWithObjectAt(struct ObjectEvent *objectEvent, s16
 
 bool32 IsBerryTreeSparkling(u32 localId, u32 mapNum, u32 mapGroup)
 {
-    u8 objectEventId;
+    u32 objectEventId;
     return (!TryGetObjectEventIdByLocalIdAndMap(localId, mapNum, mapGroup, &objectEventId) && gSprites[gObjectEvents[objectEventId].spriteId].data[7] & 2);
 }
 
@@ -4874,7 +4843,7 @@ void maybe_shadow_1(struct ObjectEvent *objectEvent, struct Sprite *sprite, u32 
 {
     sub_8064E3C(objectEvent, sprite, direction, speed, a4);
     npc_apply_anim_looping(objectEvent, sprite, GetMoveDirectionAnimNum(objectEvent->facingDirection));
-    DoShadowFieldEffect(objectEvent);
+    objectEvent->noShadow = FALSE;
 }
 
 u8 sub_8064F3C(struct ObjectEvent *objectEvent, struct Sprite *sprite, u8 callback(struct Sprite *))
@@ -5895,7 +5864,7 @@ static bool32 MovementActionFunc_xA9_1(struct ObjectEvent *objectEvent, struct S
 
 static bool32 MovementAction_FacePlayer_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
-    u8 playerObjectId;
+    u32 playerObjectId;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(OBJ_EVENT_ID_PLAYER, 0, 0, &playerObjectId))
         FaceDirection(objectEvent, sprite, GetDirectionToFace(objectEvent->currentCoords.x, objectEvent->currentCoords.y, gObjectEvents[playerObjectId].currentCoords.x, gObjectEvents[playerObjectId].currentCoords.y));
@@ -5906,7 +5875,7 @@ static bool32 MovementAction_FacePlayer_Step0(struct ObjectEvent *objectEvent, s
 
 static bool32 MovementAction_FaceAwayPlayer_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
-    u8 playerObjectId;
+    u32 playerObjectId;
 
     if (!TryGetObjectEventIdByLocalIdAndMap(OBJ_EVENT_ID_PLAYER, 0, 0, &playerObjectId))
         FaceDirection(objectEvent, sprite, GetOppositeDirection(GetDirectionToFace(objectEvent->currentCoords.x, objectEvent->currentCoords.y, gObjectEvents[playerObjectId].currentCoords.x, gObjectEvents[playerObjectId].currentCoords.y)));
@@ -6139,9 +6108,19 @@ static bool32 MovementAction_FaceOriginalDirection_Step0(struct ObjectEvent *obj
     return TRUE;
 }
 
-static bool32 MovementAction_NurseJoyBowDown_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+static bool32 MovementAction_StartSpecialAnim_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
-    StartSpriteAnimInDirection(objectEvent, sprite, DIR_SOUTH, ANIM_NURSE_BOW);
+    StartSpriteAnimInDirection(objectEvent, sprite, objectEvent->facingDirection, sprite->animNum);
+    return FALSE;
+}
+
+static bool32 MovementAction_RunSpecialAnim(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    if (RunObjectEventSpecialAnimation(objectEvent, sprite))
+    {
+        sprite->data[2] = 2;
+        return TRUE;
+    }
     return FALSE;
 }
 
@@ -6249,64 +6228,6 @@ static bool32 MovementAction_RevealTrainer_Step1(struct ObjectEvent *objectEvent
     return FALSE;
 }
 
-static bool32 MovementAction_RockSmashBreak_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    SetAndStartSpriteAnim(sprite, ANIM_REMOVE_OBSTACLE, 0);
-    sprite->data[2] = 1;
-    return FALSE;
-}
-
-static bool32 MovementAction_RockSmashBreak_Step1(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    if (sprite->animEnded)
-    {
-        SetMovementDelay(sprite, 32);
-        sprite->data[2] = 2;
-    }
-    return FALSE;
-}
-
-static bool32 MovementAction_RockSmashBreak_Step2(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    objectEvent->invisible ^= TRUE;
-    
-    if (WaitForMovementDelay(sprite))
-    {
-        objectEvent->invisible = TRUE;
-        sprite->data[2] = 3;
-    }
-    return FALSE;
-}
-
-static bool32 MovementAction_CutTree_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    SetAndStartSpriteAnim(sprite, ANIM_REMOVE_OBSTACLE, 0);
-    sprite->data[2] = 1;
-    return FALSE;
-}
-
-static bool32 MovementAction_CutTree_Step1(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    if (sprite->animEnded)
-    {
-        SetMovementDelay(sprite, 32);
-        sprite->data[2] = 2;
-    }
-    return FALSE;
-}
-
-static bool32 MovementAction_CutTree_Step2(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    objectEvent->invisible ^= TRUE;
-    
-    if (WaitForMovementDelay(sprite))
-    {
-        objectEvent->invisible = TRUE;
-        sprite->data[2] = 3;
-    }
-    return FALSE;
-}
-
 static bool32 MovementAction_SetFixedPriority_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     objectEvent->fixedPriority = TRUE;
@@ -6318,22 +6239,6 @@ static bool32 MovementAction_ClearFixedPriority_Step0(struct ObjectEvent *object
 {
     objectEvent->fixedPriority = FALSE;
     sprite->data[2] = 1;
-    return TRUE;
-}
-
-static bool32 MovementAction_InitAffineAnim_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    sprite->oam.affineMode = ST_OAM_AFFINE_DOUBLE;
-    InitSpriteAffineAnim(sprite);
-    sprite->affineAnimPaused = TRUE;
-    sprite->subspriteMode = SUBSPRITES_OFF;
-    return TRUE;
-}
-
-static bool32 MovementAction_ClearAffineAnim_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    FreeSpriteOamMatrix(sprite);
-    CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, sprite->oam.affineMode);
     return TRUE;
 }
 
@@ -6484,7 +6389,7 @@ void sub_8066EA0(struct ObjectEvent *objectEvent, struct Sprite *sprite, u32 dir
 {
     sub_8064E3C(objectEvent, sprite, direction, speed, a4);
     StartSpriteAnimIfDifferent(sprite, GetAcroWheelieDirectionAnimNum(direction));
-    DoShadowFieldEffect(objectEvent);
+    objectEvent->noShadow = FALSE;
 }
 
 static bool32 MovementAction_AcroWheelieHopFaceDown_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
@@ -7016,6 +6921,7 @@ bool32 MovementAction_Finish(struct ObjectEvent *objectEvent, struct Sprite *spr
 
 static bool32 MovementAction_PauseSpriteAnim(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
+    objectEvent->specialAnimRunning = FALSE;
     sprite->animPaused = TRUE;
     return TRUE;
 }
@@ -7053,13 +6959,6 @@ static bool32 MovementActionFunc_xA5_1(struct ObjectEvent *objectEvent, struct S
 bool32 MovementActionFunc_xA4_2(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     return TRUE;
-}
-
-static bool32 MovementAction_ChangeRaidDenState_Step0(struct ObjectEvent *objectEvent, struct Sprite *sprite)
-{
-    SetAndStartSpriteAnim(sprite, IsRaidClearedFlagSet() ? ANIM_STAY_STILL : ANIM_ACTIVATE_RAID_DEN, 0);
-    sprite->data[2] = 1;
-    return FALSE;
 }
 
 static void UpdateObjectEventSpriteAnimPause(struct ObjectEvent *objectEvent, struct Sprite *sprite)
@@ -7547,12 +7446,12 @@ void GroundEffect_StepOnLongGrass(struct ObjectEvent *objEvent, struct Sprite *s
 
 void GroundEffect_WaterReflection(struct ObjectEvent *objEvent, struct Sprite *sprite)
 {
-    SetUpReflection(objEvent, sprite, FALSE);
+    SetUpReflection(objEvent, sprite, REFLECTION_TYPE_WATER);
 }
 
 void GroundEffect_IceReflection(struct ObjectEvent *objEvent, struct Sprite *sprite)
 {
-    SetUpReflection(objEvent, sprite, TRUE);
+    SetUpReflection(objEvent, sprite, REFLECTION_TYPE_ICE);
 }
 
 void GroundEffect_FlowingWater(struct ObjectEvent *objEvent, struct Sprite *sprite)
@@ -7743,9 +7642,6 @@ static void DoFlaggedGroundEffects(struct ObjectEvent *objEvent, struct Sprite *
         if (flags & 1)
             sGroundEffectFuncs[i](objEvent, sprite);
     }
-    
-    if (!(gWeatherPtr->noShadows || objEvent->inHotSprings || objEvent->inSandPile || MetatileBehavior_IsPuddle(objEvent->currentMetatileBehavior)))
-        SetUpShadow(objEvent);
 }
 
 void filters_out_some_ground_effects(struct ObjectEvent *objEvent, u32 *flags)
@@ -7812,8 +7708,8 @@ static void DoGroundEffects_OnFinishStep(struct ObjectEvent *objEvent, struct Sp
         SetObjectEventSpriteOamTableForLongGrass(objEvent, sprite);
         FilterOutStepOnPuddleGroundEffectIfJumping(objEvent, &flags);
         DoFlaggedGroundEffects(objEvent, sprite, flags);
-        objEvent->triggerGroundEffectsOnStop = 0;
-        objEvent->landingJump = 0;
+        objEvent->triggerGroundEffectsOnStop = FALSE;
+        objEvent->landingJump = FALSE;
     }
 }
 
@@ -8397,15 +8293,6 @@ u32 StartFieldEffectForObjectEvent(u32 fieldEffectId, struct ObjectEvent * objec
     return FieldEffectStart(fieldEffectId);
 }
 
-void DoShadowFieldEffect(struct ObjectEvent *objectEvent)
-{
-    if (objectEvent->noShadow)
-    {
-        objectEvent->noShadow = FALSE;
-        StartFieldEffectForObjectEvent(FLDEFF_SHADOW, objectEvent);
-    }
-}
-
 static void DoRippleFieldEffect(struct ObjectEvent *objectEvent, struct Sprite *sprite)
 {
     gFieldEffectArguments[0] = sprite->x;
@@ -8427,4 +8314,85 @@ void InitObjectEventPalettes(u32 palSlot) // palSlot is unused for now
     };
     FreeAllSpritePalettes();
     PatchObjectPaletteRange(palSet, ARRAY_COUNT(palSet));
+}
+
+static u32 AddObjectEventAnim(const ObjectEventAnimFunc *callback)
+{
+    if (sObjectEventAnimsCount < MAX_OBJECT_EVENT_ANIMS)
+    {
+        u32 i;
+        
+        for (i = 0; i < MAX_OBJECT_EVENT_ANIMS; i++)
+        {
+            if (!sObjectEventAnims[i].isActive)
+            {
+                sObjectEventAnims[i].isActive = TRUE;
+                sObjectEventAnims[i].callback = callback == NULL ? gObjectEventAnimTable_Standard : callback;
+                memset(sObjectEventAnims[i].data, 0, sizeof(s16) * NUM_OBJECT_EVENT_ANIM_DATA);
+                sObjectEventAnimsCount++;
+                return i;
+            }
+        }
+    }
+    return MAX_OBJECT_EVENT_ANIMS;
+}
+
+void RemoveObjectEventAnim(struct ObjectEventAnim *anim)
+{
+    anim->isActive = FALSE;
+    anim->stepId = 0;
+    sObjectEventAnimsCount--;
+}
+
+void SetObjectEventAnimArg(struct ObjectEvent *objectEvent, u32 argId, s16 value)
+{
+    sObjectEventAnims[objectEvent->specialAnimationId].data[argId] = value;
+}
+
+void SetObjectEventAnimArgs(struct ObjectEvent *objectEvent, u32 argsStartId, s16 *values, u32 count)
+{
+    u32 i;
+    
+    for (i = 0; i < count; i++)
+        SetObjectEventAnimArg(objectEvent, argsStartId + i, values[i]);
+}
+
+bool32 StartObjectEventSpecialAnimation(struct ObjectEvent *objectEvent, u32 animationId, const ObjectEventAnimFunc *callbackTable)
+{
+    u32 animId = AddObjectEventAnim(callbackTable);
+    
+    if (animId != MAX_OBJECT_EVENT_ANIMS)
+    {
+        objectEvent->specialAnimationId = animId;
+        objectEvent->specialAnimRunning = TRUE;
+        StartSpriteAnim(&gSprites[objectEvent->spriteId], animationId);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static bool32 RunObjectEventSpecialAnimation(struct ObjectEvent *objectEvent, struct Sprite *sprite)
+{
+    struct ObjectEventAnim *anim = &sObjectEventAnims[objectEvent->specialAnimationId];
+    return anim->callback[anim->stepId](objectEvent, sprite, anim);
+}
+
+void InitObjectEventAffineAnim(struct Sprite *sprite, u32 affineMode, const union AffineAnimCmd *const *affineAnimTable)
+{
+    sprite->oam.affineMode = affineMode;
+    sprite->affineAnims = affineAnimTable;
+    InitSpriteAffineAnim(sprite);
+}
+
+bool32 ClearObjectEventAffineAnim(struct Sprite *sprite)
+{
+    if (sprite->affineAnimEnded)
+    {
+        FreeSpriteOamMatrix(sprite);
+        CalcCenterToCornerVec(sprite, sprite->oam.shape, sprite->oam.size, sprite->oam.affineMode);
+        sprite->oam.affineMode = ST_OAM_AFFINE_OFF;
+        sprite->affineAnims = gDummySpriteAffineAnimTable;
+        return TRUE;
+    }
+    return FALSE;
 }

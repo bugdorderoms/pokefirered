@@ -452,6 +452,11 @@
 	.set ST_OAM_OBJ_BLEND,       1
 	.set ST_OAM_OBJ_WINDOW,		 2
 	
+	.set ST_OAM_AFFINE_OFF,      0
+	.set ST_OAM_AFFINE_NORMAL,   1
+	.set ST_OAM_AFFINE_ERASE,    2
+	.set ST_OAM_AFFINE_DOUBLE,   3
+	
 	.set OAM_OBJ_NORMAL,         0x00000000
 	.set OAM_OBJ_BLEND,          0x00000400
 	.set OAM_OBJ_WINDOW,         0x00000800

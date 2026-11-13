@@ -431,7 +431,7 @@ static bool32 TrainerSeeFunc_OffscreenAboveTrainerCreateCameraObj(u32 taskId, st
 
 static bool32 TrainerSeeFunc_OffscreenAboveTrainerCameraObjMoveUp(u32 taskId, struct Task *task, struct ObjectEvent *trainerObj)
 {
-    u8 specialObjectId;
+    u32 specialObjectId;
 
     TryGetObjectEventIdByLocalIdAndMap(OBJ_EVENT_ID_CAMERA, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &specialObjectId);
 
@@ -454,7 +454,7 @@ static bool32 TrainerSeeFunc_OffscreenAboveTrainerCameraObjMoveUp(u32 taskId, st
 
 static bool32 TrainerSeeFunc_OffscreenAboveTrainerCameraObjMoveDown(u32 taskId, struct Task * task, struct ObjectEvent * trainerObj)
 {
-    u8 specialObjectId;
+    u32 specialObjectId;
 
     TryGetObjectEventIdByLocalIdAndMap(OBJ_EVENT_ID_CAMERA, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, &specialObjectId);
 

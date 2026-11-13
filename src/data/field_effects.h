@@ -1,5 +1,4 @@
 static u32 FldEff_ExclamationMarkIcon(void);
-static u32 FldEff_Shadow(void);
 static u32 FldEff_TallGrass(void);
 static u32 FldEff_Ripple(void);
 static u32 FldEff_FieldMoveShowMon(void);
@@ -35,7 +34,6 @@ static u32 FldEff_BikeTireTracks(void);
 static u32 FldEff_SandDisguise(void);
 static u32 FldEff_SmileyFaceIcon(void);
 static u32 FldEff_SandPile(void);
-static u32 FldEff_UseVsSeeker(void);
 static u32 FldEff_ShortGrass(void);
 static u32 FldEff_HotSpringsWater(void);
 static u32 FldEff_UseWaterfall(void);
@@ -55,7 +53,6 @@ static u32 (*const sFldEffectsTable[FLDEFF_COUNT])(void) = {
     [FLDEFF_EXCLAMATION_MARK_ICON]     = FldEff_ExclamationMarkIcon,
     [FLDEFF_USE_CUT_ON_GRASS]          = FldEff_UseCutOnGrass,
     [FLDEFF_USE_CUT_ON_TREE]           = FldEff_UseCutOnTree,
-    [FLDEFF_SHADOW]                    = FldEff_Shadow,
     [FLDEFF_TALL_GRASS]                = FldEff_TallGrass,
     [FLDEFF_RIPPLE]                    = FldEff_Ripple,
     [FLDEFF_FIELD_MOVE_SHOW_MON]       = FldEff_FieldMoveShowMon,
@@ -92,7 +89,6 @@ static u32 (*const sFldEffectsTable[FLDEFF_COUNT])(void) = {
     [FLDEFF_SMILEY_FACE_ICON]          = FldEff_SmileyFaceIcon,
     [FLDEFF_USE_DIG]                   = FldEff_UseDig,
     [FLDEFF_SAND_PILE]                 = FldEff_SandPile,
-    [FLDEFF_USE_VS_SEEKER]             = FldEff_UseVsSeeker,
     [FLDEFF_SHORT_GRASS]               = FldEff_ShortGrass,
     [FLDEFF_HOT_SPRINGS_WATER]         = FldEff_HotSpringsWater,
     [FLDEFF_USE_WATERFALL]             = FldEff_UseWaterfall,

@@ -1,0 +1,9 @@
+#ifndef GUARD_EVENT_OBJECT_SPECIAL_ANIMATIONS_H
+#define GUARD_EVENT_OBJECT_SPECIAL_ANIMATIONS_H
+
+extern const ObjectEventAnimFunc gObjectEventAnimTable_Standard[];
+extern const ObjectEventAnimFunc gObjectEventAnimTable_PlayerFindItem[];
+extern const ObjectEventAnimFunc gObjectEventAnimTable_PlayerFishing[];
+extern const ObjectEventAnimFunc gObjectEventAnimTable_RemoveObstacle[];
+
+#endif // GUARD_EVENT_OBJECT_SPECIAL_ANIMATIONS_H

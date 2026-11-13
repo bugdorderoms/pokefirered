@@ -527,16 +527,25 @@
 	.2byte \value
 	.endm
 
-	.macro nop4c
+	@ Starts an animation for the given object event.
+	.macro startobjectanim localId:req, animationId:req, callback=0
 	.byte 0x4c
+	.2byte \localId
+	.2byte \animationId
+	.4byte \callback
 	.endm
-
-	.macro nop4d
+	
+	@ Waits for the given object event anim to finish.
+	.macro waitobjectanim localId:req
 	.byte 0x4d
+	.2byte \localId
 	.endm
 
-	.macro nop4e
+	.macro setobjectanimarg localId:req, argId:req, value:req
 	.byte 0x4e
+	.2byte \localId
+	.byte \argId
+	.2byte \value
 	.endm
 
 	@ Applies the movement data at movements to the specified (index) Object. Also closes any standard message boxes that are still open.
@@ -1034,12 +1043,16 @@
 	.2byte \word
 	.endm
 
-	.macro nop8a
+	.macro startobjectaffineanim localId:req, affineMode:req, affineAnimTable:req
 	.byte 0x8a
+	.2byte \localId
+	.byte \affineMode
+	.4byte \affineAnimTable
 	.endm
 
-	.macro nop8b
+	.macro endobjectaffineanim localId:req
 	.byte 0x8b
+	.2byte \localId
 	.endm
 
 	.macro nop8c
@@ -1215,10 +1228,10 @@
 	map \map
 	.endm
 
-	.macro createvobject sprite:req, byte2:req, x:req, y:req, elevation:req, direction:req
+	.macro createvobject graphicsId:req, id:req, x:req, y:req, elevation:req, direction:req
 	.byte 0xaa
-	.byte \sprite
-	.byte \byte2
+	.2byte \graphicsId
+	.byte \id
 	.2byte \x
 	.2byte \y
 	.byte \elevation
