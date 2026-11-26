@@ -35,8 +35,12 @@ void BlitBitmapRect4Bit(const struct Bitmap *src, struct Bitmap *dst, u16 srcX, 
             pixelsSrc = src->pixels + ((loopSrcX >> 1) & 3) + ((loopSrcX >> 3) << 5) + (((loopSrcY >> 3) * multiplierSrcY) << 5) + ((u32)(loopSrcY << 0x1d) >> 0x1B);
             pixelsDst = dst->pixels + ((loopDstX >> 1) & 3) + ((loopDstX >> 3) << 5) + (((loopDstY >> 3) * multiplierDstY) << 5) + ((u32)(loopDstY << 0x1d) >> 0x1B);
             toOrr = ((*pixelsSrc >> ((loopSrcX & 1) << 2)) & 0xF);
-            if (toOrr != colorKey)
+            
+            if (toOrr != 0)
             {
+                if (colorKey != 0)
+                    toOrr = colorKey & 0xF;
+                
                 toShift = ((loopDstX & 1) << 2);
                 toOrr <<= toShift;
                 toAnd = 0xF0 >> (toShift);

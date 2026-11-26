@@ -70,6 +70,7 @@ void ClearWindowTilemap(u32 windowId);
 void PutWindowRectTilemap(u32 windowId, u8 x, u8 y, u8 width, u8 height);
 void BlitBitmapToWindow(u32 windowId, const u8 *pixels, u16 x, u16 y, u16 width, u16 height);
 void BlitBitmapRectToWindow(u32 windowId, const u8 *pixels, u16 srcX, u16 srcY, u16 srcWidth, int srcHeight, u16 destX, u16 destY, u16 rectWidth, u16 rectHeight);
+void BlitBitmapRectToWindowWithColorKey(u32 windowId, const u8 *pixels, u16 srcX, u16 srcY, u16 srcWidth, int srcHeight, u16 destX, u16 destY, u16 rectWidth, u16 rectHeight, u8 colorKey);
 void FillWindowPixelRect(u32 windowId, u32 fillValue, u16 x, u16 y, u16 width, u16 height);
 void CopyToWindowPixelBuffer(u32 windowId, const void *src, u16 size, u16 tileOffset);
 void FillWindowPixelBuffer(u32 windowId, u32 fillValue);
@@ -83,6 +84,7 @@ void FillWindowPixelRect8Bit(u32 windowId, u32 fillValue, u16 x, u16 y, u16 widt
 void BlitBitmapRectToWindow4BitTo8Bit(u32 windowId, const u8 *pixels, u16 srcX, u16 srcY, u16 srcWidth, int srcHeight, u16 destX, u16 destY, u16 rectWidth, u16 rectHeight, u32 paletteNum);
 u32 WindowWidthPx(u32 windowId);
 u32 WindowHeightPx(u32 windowId);
+u32 GetWindowPixelColorIndex(u32 windowId, u32 x, u32 y);
 
 extern const u8 gUnknown_84566A8[];
 extern void *gWindowBgTilemapBuffers[];

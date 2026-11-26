@@ -6860,6 +6860,7 @@ static void atk7E_trysetreflect(void)
     {
         gSideStatuses[battlerSide] |= SIDE_STATUS_REFLECT;
         gSideTimers[battlerSide].reflectTimer = 5;
+        gSideTimers[battlerSide].reflectTimerTotal = gSideTimers[battlerSide].reflectTimer;
         gSideTimers[battlerSide].reflectBattlerId = gBattlerAttacker;
         PrepareMoveBuffer(gBattleTextBuff1, MOVE_REFLECT);
         PrepareStatBuffer(gBattleTextBuff2, STAT_DEF);
@@ -7501,6 +7502,7 @@ static void atk92_trysetlightscreen(void)
     {
         gSideStatuses[battlerSide] |= SIDE_STATUS_LIGHTSCREEN;
         gSideTimers[battlerSide].lightscreenTimer = 5;
+        gSideTimers[battlerSide].lightscreenTimerTotal = gSideTimers[battlerSide].lightscreenTimer;
         gSideTimers[battlerSide].lightscreenBattlerId = gBattlerAttacker;
         PrepareMoveBuffer(gBattleTextBuff1, MOVE_LIGHT_SCREEN);
         PrepareStatBuffer(gBattleTextBuff2, STAT_SPDEF);
@@ -7587,6 +7589,7 @@ static void atk94_trysetauroraveil(void)
     {
         gSideStatuses[battlerSide] |= SIDE_STATUS_AURORA_VEIL;
         gSideTimers[battlerSide].auroraVeilTimer = 5;
+        gSideTimers[battlerSide].auroraVeilTimerTotal = gSideTimers[battlerSide].auroraVeilTimer;
         gSideTimers[battlerSide].auroraVeilBattlerId = gBattlerAttacker;
         PrepareMoveBuffer(gBattleTextBuff1, MOVE_AURORA_VEIL);
         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_AURORA_VEIL_PROTECT;
@@ -9907,7 +9910,8 @@ void BS_SetBide(void)
 {
     NATIVE_ARGS();
     gHitMarker |= HITMARKER_CHARGING;
-    gBattleMons[gBattlerAttacker].status2 |= (STATUS2_MULTIPLETURNS | STATUS2_BIDE_TURN(2));
+    gBattleMons[gBattlerAttacker].status2 |= STATUS2_MULTIPLETURNS;
+    gDisableStructs[gBattlerAttacker].bideTimer = 2;
     gBattleStruct->battlers[gBattlerAttacker].lockedMove = gCurrentMove;
     gBattleStruct->battlers[gBattlerAttacker].bideTakenDamage = 0;
     gBattlescriptCurrInstr = cmd->nextInstr;
@@ -10488,11 +10492,11 @@ void BS_SetYawn(void)
 {
     NATIVE_ARGS(const u8 *failPtr);
 
-    if (gStatuses3[gBattlerTarget] & STATUS3_YAWN)
+    if (gDisableStructs[gBattlerTarget].yawnCounter > 0)
         gBattlescriptCurrInstr = cmd->failPtr;
     else
     {
-        gStatuses3[gBattlerTarget] |= STATUS3_YAWN_TURN(2);
+        gDisableStructs[gBattlerTarget].yawnCounter = 2;
         gBattlescriptCurrInstr = cmd->nextInstr;
     }
 }

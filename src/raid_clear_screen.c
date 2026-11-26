@@ -322,7 +322,7 @@ static void PrintRaidClearDefeatedOrCaughtText(void)
 
 static void RaidClearDisplayDropItemDescription(u32 index)
 {
-    ReformatStringToMaxChars(ItemId_GetDescription(gRaidBattleDrops[index].itemId), 0, 43, FALSE);
+    BreakStringAutomatically(ItemId_GetDescription(gRaidBattleDrops[index].itemId), 0, WindowWidthPx(WIN_ITEM_DESCRIPTION) - 2, FALSE);
     FillWindowPixelBuffer(WIN_ITEM_DESCRIPTION, PIXEL_FILL(1));
     AddTextPrinterParameterized3(WIN_ITEM_DESCRIPTION, 0, 1, 0, sTextColors[1], 0, gStringVar4);
 }

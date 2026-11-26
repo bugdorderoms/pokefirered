@@ -240,9 +240,9 @@ static bool32 AI_HasUsedMoveWithAdditionalEffectHigherThan(u32 battlerId, u32 mo
         if (!move)
             break;
         
-        for (j = 0; i < gBattleMoves[move].numAdditionalEffects; j++)
+        for (j = 0; j < gBattleMoves[move].numAdditionalEffects; j++)
         {
-            const struct AdditionalEffect *additionalEffect = &gBattleMoves[move].additionalEffects[i];
+            const struct AdditionalEffect *additionalEffect = &gBattleMoves[move].additionalEffects[j];
             
             if (additionalEffect->moveEffect == moveEffect)
             {

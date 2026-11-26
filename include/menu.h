@@ -15,6 +15,10 @@ enum
     MOVE_INFO_EFFECT_TEXT_ICON,
     MOVE_INFO_TYPE_TEXT_ICON,
     MOVE_INFO_CATEGORY_TEXT_INFO,
+    MOVE_INFO_TERA_TYPE_BORDER_TOPLEFT,
+    MOVE_INFO_TERA_TYPE_BORDER_TOPRIGHT,
+    MOVE_INFO_TERA_TYPE_BORDER_BOTTOMLEFT,
+    MOVE_INFO_TERA_TYPE_BORDER_BOTTOMRIGHT,
     MOVE_INFO_MOVE_SPLIT_ICON,
     MOVE_INFO_IV_RANKING_ICON = MOVE_INFO_MOVE_SPLIT_ICON + NUM_MOVE_SPLITS,
     MOVE_INFO_ICON_END = MOVE_INFO_IV_RANKING_ICON + 16,
@@ -38,6 +42,7 @@ struct MenuAction
 // list_menu
 void ListMenuLoadStdPalAt(u32 palOffset, u32 palId);
 void BlitMoveInfoIcon(u32 windowId, u32 iconId, u32 x, u32 y);
+void BlitTeraTypeIconToWindow(u32 windowId, u32 iconId, u32 x, u32 y);
 
 // menu
 s8 Menu_ProcessInputGridLayout(void);

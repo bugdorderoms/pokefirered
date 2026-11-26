@@ -201,7 +201,6 @@ static bool32 AllocPartyMenuBgGfx(void);
 static void InitPartyMenuWindows(u32 layout);
 static void InitPartyMenuBoxes(u32 layout);
 static void LoadPartyMenuPokeballGfx(void);
-static void LoadPartyMenuAilmentGfx(void);
 static bool32 RenderPartyMenuBoxes(void);
 static void CreateCancelConfirmPokeballSprites(void);
 static void CreateCancelConfirmWindows(bool32 chooseHalf);
@@ -1929,7 +1928,7 @@ static void Task_UpdateHeldItemSpritesAfterMoveItems(u32 taskId)
 
 static inline u32 CreatePartyMonStatusSpriteInternal(struct PartyMenuBox *menuBox)
 {
-    return CreateSprite(&sSpriteTemplate_StatusIcons, menuBox->spriteCoords[4], menuBox->spriteCoords[5], 0);
+    return CreateSprite(&gSpriteTemplate_StatusIcons, menuBox->spriteCoords[4], menuBox->spriteCoords[5], 0);
 }
 
 static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
@@ -2021,7 +2020,7 @@ static void CreatePartyMonPokeballSpriteParameterized(u32 species, struct PartyM
     }
 }
 
-static void LoadPartyMenuAilmentGfx(void)
+void LoadPartyMenuAilmentGfx(void)
 {
     LoadCompressedSpriteSheet(&sSpriteSheet_StatusIcons);
     LoadCompressedSpritePalette(&sSpritePalette_StatusIcons);

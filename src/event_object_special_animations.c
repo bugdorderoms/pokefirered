@@ -154,19 +154,14 @@ static bool32 ObjectEventAnimFunc_PlayerFindItem_DestroySprite(struct ObjectEven
 static u32 ShowObtainedItemDescription(u32 item, bool32 isKeyItemOrTM)
 {
     struct WindowTemplate template;
-    u32 textX, textY, windowId, maxChars, windowHeight, numLines;
+    u32 textX, textY, windowId, windowHeight, numLines;
     
     if (isKeyItemOrTM)
-    {
         textX = 1;
-        maxChars = 43;
-    }
     else
-    {
         textX = 28;
-        maxChars = 39;
-    }
-    numLines = ReformatStringToMaxChars(ItemId_GetDescription(item), 0, maxChars, FALSE);
+    
+    numLines = BreakStringAutomatically(ItemId_GetDescription(item), 0, (28 * 8) - (textX + 2), FALSE);
     
     if (numLines == 1)
     {

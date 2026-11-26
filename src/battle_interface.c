@@ -64,6 +64,7 @@ static const u8 sTeamPreviewBgTiles[] = INCBIN_U8("graphics/battle_interface/tea
 static const u8 sTeamPreviewBgTilemap[] = INCBIN_U8("graphics/battle_interface/team_preview_background.bin.lz");
 static const u8 sTeamPreviewStatusIconsGfx[] = INCBIN_U8("graphics/battle_interface/team_preview_status_icons.4bpp");
 static const u8 sLastUsedBallThrowGfx[] = INCBIN_U8("graphics/battle_interface/last_used_ball_throw.4bpp");
+static const u8 sBattleInfoTriggerGfx[] = INCBIN_U8("graphics/battle_interface/battle_info_trigger.4bpp");
 
 static const struct OamData gOamData_8260270 = {
     .shape = SPRITE_SHAPE(64x32),
@@ -359,6 +360,22 @@ static const struct SpriteTemplate sTeamPreviewStatusIconTemplate =
     .callback = SpriteCallbackDummy,
 };
 
+static const struct SpriteSheet sBattleInfoTriggerSpriteSheet =
+{
+    sBattleInfoTriggerGfx, sizeof(sBattleInfoTriggerGfx), TAG_BATTLE_INFO_TRIGGER_GFX
+};
+
+static const struct SpriteTemplate sBattleInfoTriggerSpriteTemplate =
+{
+    .tileTag = TAG_BATTLE_INFO_TRIGGER_GFX,
+    .paletteTag = TAG_BATTLE_INFO_TRIGGER_GFX,
+    .oam = &sOam_TeamPreviewTrigger,
+    .anims = gDummySpriteAnimTable,
+    .images = NULL,
+    .affineAnims = gDummySpriteAffineAnimTable,
+    .callback = SpriteCB_InterfaceTrigger
+};
+
 static const struct OamData sOam_LastUsedBallTrigger =
 {
     .affineMode = ST_OAM_AFFINE_OFF,
@@ -377,7 +394,7 @@ static const struct SpriteSheet sLastUsedBallThrowSpriteSheet =
 static const struct SpriteTemplate sLastUsedBallThrowSpriteTemplate =
 {
     .tileTag = GFX_TAG_LAST_USED_BALL_THROW,
-    .paletteTag = GFX_TAG_ABILITY_POP_UP,
+    .paletteTag = GFX_TAG_LAST_USED_BALL_THROW,
     .oam = &sOam_LastUsedBallTrigger,
     .anims = gDummySpriteAnimTable,
     .images = NULL,
@@ -1978,7 +1995,7 @@ void ShowOrHideMoveInfoTriggerSprite(bool32 hide)
 }
 
 #define TEAM_PREVIEW_TRIGGER_POS_X -16
-#define TEAM_PREVIEW_TRIGGER_POS_Y 88
+#define TEAM_PREVIEW_TRIGGER_POS_Y 68
 
 void TryLoadTeamPreviewTrigger(void)
 {
@@ -2005,8 +2022,44 @@ void ShowOrHideTeamPreviewTrigger(bool32 hide)
         gSprites[gBattleStruct->teamPreviewTriggerSpriteId].sHide = hide;
 }
 
+#define BATTLE_INFO_TRIGGER_POS_X -16
+#define BATTLE_INFO_TRIGGER_POS_Y 100
+
+void TryCreateBattleInfoTrigger(void)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
+    {
+        if (GetSpriteTileStartByTag(TAG_BATTLE_INFO_TRIGGER_GFX) == 0xFFFF)
+        {
+            const struct SpritePalette spritePalette =
+            {
+                .data = gBattleInterface_AbilityPopUpPal,
+                .tag = TAG_BATTLE_INFO_TRIGGER_GFX
+            };
+            
+            LoadSpriteSheet(&sBattleInfoTriggerSpriteSheet);
+            LoadSpritePalette(&spritePalette);
+            
+            gBattleStruct->battleInfoTriggerSpriteId = CreateSprite(&sBattleInfoTriggerSpriteTemplate, BATTLE_INFO_TRIGGER_POS_X, BATTLE_INFO_TRIGGER_POS_Y, 0);
+            gSprites[gBattleStruct->battleInfoTriggerSpriteId].sInitialX = BATTLE_INFO_TRIGGER_POS_X;
+            gSprites[gBattleStruct->battleInfoTriggerSpriteId].sFinalX = BATTLE_INFO_TRIGGER_POS_X + TRIGGER_X_SLIDE;
+            gSprites[gBattleStruct->battleInfoTriggerSpriteId].sSlideSpeedAndDir = -1; // Move 1px per frame
+            gSprites[gBattleStruct->battleInfoTriggerSpriteId].sFreePalette = TRUE;
+        }
+        ShowOrHideBattleInfoTrigger(FALSE); // show icon
+        return;
+    }
+    gBattleStruct->battleInfoTriggerSpriteId = MAX_SPRITES;
+}
+
+void ShowOrHideBattleInfoTrigger(bool32 hide)
+{
+    if (gBattleStruct->battleInfoTriggerSpriteId != MAX_SPRITES)
+        gSprites[gBattleStruct->battleInfoTriggerSpriteId].sHide = hide;
+}
+
 #define LAST_BALL_WIN_POS_X -16
-#define LAST_BALL_WIN_POS_Y 70
+#define LAST_BALL_WIN_POS_Y 64
 
 #define LAST_USED_BALL_X     (LAST_BALL_WIN_POS_X - 4)
 #define LAST_USED_BALL_Y     (LAST_BALL_WIN_POS_Y + 4)
@@ -2034,7 +2087,7 @@ void TryAddLastUsedBallTrigger(void)
             const struct SpritePalette spritePalette =
             {
                 .data = gBattleInterface_AbilityPopUpPal,
-                .tag = GFX_TAG_ABILITY_POP_UP
+                .tag = GFX_TAG_LAST_USED_BALL_THROW
             };
             
             // Create trigger

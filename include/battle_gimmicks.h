@@ -40,6 +40,7 @@ void ChangeGimmickTriggerSprite(u32 triggerSpriteId, bool32 lightUp);
 u32 CreateGimmickIndicatorSprite(u32 battler);
 void SetGimmickIndicatorSpriteVisibility(u32 indicatorSpriteId, bool32 invisible);
 void UpdateIndicatorLevelData(u32 indicatorSpriteId, u32 level);
+void UpdateGimmickIndicatorSprite(struct Sprite *sprite, u32 indicatorId);
 u32 GetGimmickIndicatorId(u32 battler);
 
 extern const struct SpritePalette gSpritePalette_GimmickIndicator;

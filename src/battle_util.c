@@ -33,6 +33,7 @@
 #include "battle_secondary_effect.h"
 #include "constants/battle_string_ids.h"
 #include "constants/battle_anim.h"
+#include "constants/battle_info.h"
 #include "constants/battle.h"
 #include "constants/form_change.h"
 #include "constants/moves.h"
@@ -76,6 +77,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_RAIN_CONTINUES,
         .endMessage = B_MSG_RAIN_STOPPED,
         .animation = B_ANIM_RAIN_CONTINUES,
+        .battleInfoLabel = INFO_RAIN,
         WEATHER_ICON(Rain),
     },
     [ENUM_WEATHER_RAIN_PRIMAL] =
@@ -84,6 +86,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_RAIN_CONTINUES,
         .endMessage = B_MSG_RAIN_STOPPED,
         .animation = B_ANIM_RAIN_CONTINUES,
+        .battleInfoLabel = INFO_HEAVY_RAIN,
         WEATHER_ICON(Rain),
     },
     [ENUM_WEATHER_SUN] =
@@ -92,6 +95,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_SUN_CONTINUES,
         .endMessage = B_MSG_SUN_STOPPED,
         .animation = B_ANIM_SUN_CONTINUES,
+        .battleInfoLabel = INFO_HARSH_SUNLIGHT,
         WEATHER_ICON(Sun),
     },
     [ENUM_WEATHER_SUN_PRIMAL] =
@@ -100,6 +104,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_SUN_CONTINUES,
         .endMessage = B_MSG_SUN_STOPPED,
         .animation = B_ANIM_SUN_CONTINUES,
+        .battleInfoLabel = INFO_EXTREMELY_HARSH_SUNLIGHT,
         WEATHER_ICON(Sun),
     },
     [ENUM_WEATHER_SANDSTORM] =
@@ -108,6 +113,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_SANDSTORM_CONTINUES,
         .endMessage = B_MSG_SANDSTORM_STOPPED,
         .animation = B_ANIM_SANDSTORM_CONTINUES,
+        .battleInfoLabel = INFO_SANDSTORM,
         WEATHER_ICON(Sandstorm),
     },
     [ENUM_WEATHER_HAIL] =
@@ -116,6 +122,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_HAIL_CONTINUES,
         .endMessage = B_MSG_HAIL_STOPPED,
         .animation = B_ANIM_HAIL_CONTINUES,
+        .battleInfoLabel = INFO_SNOW,
         WEATHER_ICON(Hail),
     },
     [ENUM_WEATHER_FOG] =
@@ -124,6 +131,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_FOG_CONTINUES,
         .endMessage = B_MSG_FOG_STOPPED,
         .animation = B_ANIM_FOG_CONTINUES,
+        .battleInfoLabel = INFO_FOG,
         WEATHER_ICON(Fog),
     },
     [ENUM_WEATHER_STRONG_WINDS] =
@@ -132,6 +140,7 @@ const struct BattleWeatherInfo gBattleWeatherInfo[ENUM_WEATHER_COUNT] =
         .continueMessage = B_MSG_STRONG_WINDS_CONTINUES,
         .endMessage = B_MSG_STRONG_WINDS_CONTINUES,
         .animation = B_ANIM_STRONG_WINDS_CONTINUE,
+        .battleInfoLabel = INFO_STRONG_WINDS,
         WEATHER_ICON(StrongWinds, Fog), // Same palette as fog icon
     },
 };
@@ -207,7 +216,7 @@ static bool32 IsUproarActive(void)
     
     for (i = 0; i < gBattlersCount; i++)
     {
-        if (gBattleMons[i].status2 & STATUS2_UPROAR)
+        if (gDisableStructs[i].uproarTurns > 0)
             return TRUE;
     }
     return FALSE;
@@ -448,10 +457,12 @@ void MarkBattlerReceivedLinkData(u32 battlerId)
 
 void CancelMultiTurnMoves(u32 battler)
 {
-    gBattleMons[battler].status2 &= ~(STATUS2_MULTIPLETURNS | STATUS2_LOCK_CONFUSE | STATUS2_UPROAR | STATUS2_BIDE);
+    gBattleMons[battler].status2 &= ~(STATUS2_MULTIPLETURNS | STATUS2_LOCK_CONFUSE);
     gStatuses3[battler] &= (~(STATUS3_SEMI_INVULNERABLE) | STATUS3_SKY_DROPPED); // Sky Drop is removed seperately
     gDisableStructs[battler].rolloutTimer = 0;
     gDisableStructs[battler].furyCutterCounter = 0;
+    gDisableStructs[battler].bideTimer = 0;
+    gDisableStructs[battler].uproarTurns = 0;
 }
 
 void BringDownInAirBattler(u32 battlerId)
@@ -1384,19 +1395,20 @@ bool32 DoEndTurnEffects(void)
                 IncrementBattlerBasedEndTurnEffects();
                 break;
             case ENDTURN_YAWN_ASLEEP:
-                if (IsBattlerAlive(gBattlerAttacker) && (gStatuses3[gBattlerAttacker] & STATUS3_YAWN))
+                if (IsBattlerAlive(gBattlerAttacker) && gDisableStructs[gBattlerAttacker].yawnCounter > 0)
                 {
-                    gStatuses3[gBattlerAttacker] -= STATUS3_YAWN_TURN(1);
-                    
-                    SetMoveEffect(MOVE_EFFECT_SLEEP, TRUE, TRUE);
-                    
-                    if (gStatuses3[gBattlerAttacker] & STATUS3_SEMI_INVULNERABLE)
-                        gCurrentMove = MOVE_NONE;
-                    
-                    if (!(gStatuses3[gBattlerAttacker] & STATUS3_YAWN) && DoMoveEffect(TRUE, NULL, 0))
+                    if (--gDisableStructs[gBattlerAttacker].yawnCounter == 0)
                     {
-                        BattleScriptExecute(BattleScript_YawnMakesAsleep);
-                        effect = TRUE;
+                        SetMoveEffect(MOVE_EFFECT_SLEEP, TRUE, TRUE);
+                        
+                        if (gStatuses3[gBattlerAttacker] & STATUS3_SEMI_INVULNERABLE)
+                            gCurrentMove = MOVE_NONE;
+                        
+                        if (DoMoveEffect(TRUE, NULL, 0))
+                        {
+                            BattleScriptExecute(BattleScript_YawnMakesAsleep);
+                            effect = TRUE;
+                        }
                     }
                 }
                 IncrementBattlerBasedEndTurnEffects();
@@ -1590,11 +1602,11 @@ bool32 DoEndTurnEffects(void)
                 ++gBattleStruct->turnEffectsTracker;
                 break;
             case ENDTURN_UPROAR_ENDS:
-                if (IsBattlerAlive(gBattlerAttacker) && (gBattleMons[gBattlerAttacker].status2 & STATUS2_UPROAR))
+                if (IsBattlerAlive(gBattlerAttacker) && gDisableStructs[gBattlerAttacker].uproarTurns > 0)
                 {
-                    gBattleMons[gBattlerAttacker].status2 -= STATUS2_UPROAR_TURN(1);
+                    gDisableStructs[gBattlerAttacker].uproarTurns--;
                     
-                    if (WasUnableToUseMove(gBattlerAttacker) || !(gBattleMons[gBattlerAttacker].status2 & STATUS2_UPROAR))
+                    if (WasUnableToUseMove(gBattlerAttacker) || gDisableStructs[gBattlerAttacker].uproarTurns == 0)
                     {
                         CancelMultiTurnMoves(gBattlerAttacker);
                         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_CALMED_DOWN;
@@ -2137,11 +2149,9 @@ u32 AtkCanceller_UnableToUseMove(void)
                 ++gBattleStruct->atkCancellerTracker;
                 break;
             case CANCELLER_BIDE: // bide
-                if (gBattleMons[gBattlerAttacker].status2 & STATUS2_BIDE)
+                if (gDisableStructs[gBattlerAttacker].bideTimer > 0)
                 {
-                    gBattleMons[gBattlerAttacker].status2 -= STATUS2_BIDE_TURN(1);
-                    
-                    if (gBattleMons[gBattlerAttacker].status2 & STATUS2_BIDE)
+                    if (--gDisableStructs[gBattlerAttacker].bideTimer > 0)
                         gBattlescriptCurrInstr = BattleScript_BideStoringEnergy;
                     else
                     {
@@ -5069,6 +5079,25 @@ bool32 TryRemoveIllusion(u32 battler)
     return FALSE;
 }
 
+// Used by the battle info menu
+void GetBattlerVisualTypes(u32 battlerId, u32 *types)
+{
+    struct Pokemon *illusionMon = GetIllusionMonPtr(battlerId);
+
+    if (illusionMon != NULL)
+    {
+        u32 species = GetMonData(illusionMon, MON_DATA_SPECIES);
+        
+        types[0] = gSpeciesInfo[species].types[0];
+        types[1] = gSpeciesInfo[species].types[1];
+    }
+    else
+    {
+        types[0] = gBattleMons[battlerId].type1;
+        types[1] = gBattleMons[battlerId].type2;
+    }
+}
+
 bool32 IsUnnerveOnOpposingField(u32 battler)
 {
     if (ABILITY_ON_OPPOSING_SIDE(battler, ABILITY_UNNERVE) || ABILITY_ON_OPPOSING_SIDE(battler, ABILITY_AS_ONE_ICE_RIDER) || ABILITY_ON_OPPOSING_SIDE(battler, ABILITY_AS_ONE_SHADOW_RIDER))
@@ -5134,6 +5163,9 @@ bool32 TryChangeBattleWeather(u32 battlerId, u32 weatherEnumId)
             else
                 gBattleStruct->weatherDuration = 5;
         }
+        gBattleStruct->weatherDurationTotal = gBattleStruct->weatherDuration;
+        gBattleStruct->weatherSide = GetBattlerSide(battlerId);
+        
         ShouldChangeFormOnWeatherStart(battlerId);
         
         return TRUE;

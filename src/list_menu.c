@@ -72,25 +72,29 @@ static const struct MoveMenuInfoIcon sMoveMenuInfoIcons[] =
     { 40, 12, 0xE8 },       // -Effect- icon
     { 40, 12, 0x100 },      // -Type- icon
     { 40, 12, 0x108 },      // -Category- icon
+    {  4,  6, 0xCE },       // Tera type topleft icon
+    {  4,  6, 0xCF },       // Tera type topright icon
+    {  4,  6, 0xDE },       // Tera type bottomleft icon
+    {  4,  6, 0xDF },       // Tera type bottomright icon
     { 32, 13, 0x4 },        // Physical icon
     { 32, 13, 0x8 },        // Special icon
     { 32, 13, 0xC },        // Status icon
-    { 16, 8, 0x120 },       // E- IV ranking icon
-    { 16, 8, 0x122 },       // E IV ranking icon
-    { 16, 8, 0x124 },       // E+ IV ranking icon
-    { 16, 8, 0x126 },       // D- IV ranking icon
-    { 16, 8, 0x128 },       // D IV ranking icon
-    { 16, 8, 0x12A },       // D+ IV ranking icon
-    { 16, 8, 0x12C },       // C- IV ranking icon
-    { 16, 8, 0x12E },       // C IV ranking icon
-    { 16, 8, 0x130 },       // C+ IV ranking icon
-    { 16, 8, 0x132 },       // B- IV ranking icon
-    { 16, 8, 0x134 },       // B IV ranking icon
-    { 16, 8, 0x136 },       // B+ IV ranking icon
-    { 16, 8, 0x138 },       // A- IV ranking icon
-    { 16, 8, 0x13A },       // A IV ranking icon
-    { 16, 8, 0x13C },       // A+ IV ranking icon
-    { 16, 8, 0x13E },       // S IV ranking icon
+    { 16,  8, 0x120 },      // E- IV ranking icon
+    { 16,  8, 0x122 },      // E IV ranking icon
+    { 16,  8, 0x124 },      // E+ IV ranking icon
+    { 16,  8, 0x126 },      // D- IV ranking icon
+    { 16,  8, 0x128 },      // D IV ranking icon
+    { 16,  8, 0x12A },      // D+ IV ranking icon
+    { 16,  8, 0x12C },      // C- IV ranking icon
+    { 16,  8, 0x12E },      // C IV ranking icon
+    { 16,  8, 0x130 },      // C+ IV ranking icon
+    { 16,  8, 0x132 },      // B- IV ranking icon
+    { 16,  8, 0x134 },      // B IV ranking icon
+    { 16,  8, 0x136 },      // B+ IV ranking icon
+    { 16,  8, 0x138 },      // A- IV ranking icon
+    { 16,  8, 0x13A },      // A IV ranking icon
+    { 16,  8, 0x13C },      // A+ IV ranking icon
+    { 16,  8, 0x13E },      // S IV ranking icon
 };
 
 static void ListMenuDummyTask(u32 taskId)
@@ -610,5 +614,33 @@ void ListMenuLoadStdPalAt(u32 palOffset, u32 palId)
 
 void BlitMoveInfoIcon(u32 windowId, u32 iconId, u32 x, u32 y)
 {
-    BlitBitmapRectToWindow(windowId, gFireRedMenuElements_Gfx + sMoveMenuInfoIcons[iconId].offset * 32, 0, 0, 128, 128, x, y, sMoveMenuInfoIcons[iconId].width, sMoveMenuInfoIcons[iconId].height);
+    const struct MoveMenuInfoIcon *iconInfo = &sMoveMenuInfoIcons[iconId];
+    BlitBitmapRectToWindow(windowId, gFireRedMenuElements_Gfx + iconInfo->offset * 32, 0, 0, 128, 128, x, y, iconInfo->width, iconInfo->height);
+}
+
+static void BlitTeraTypeIconBorderToWindow(u32 windowId, u32 iconId, u32 x, u32 y, u32 colorKey)
+{
+    const struct MoveMenuInfoIcon *iconInfo = &sMoveMenuInfoIcons[iconId];
+    BlitBitmapRectToWindowWithColorKey(windowId, gFireRedMenuElements_Gfx + iconInfo->offset * 32, 0, 0, 128, 128, x, y, iconInfo->width, iconInfo->height, colorKey);
+}
+
+void BlitTeraTypeIconToWindow(u32 windowId, u32 iconId, u32 x, u32 y)
+{
+    u32 leftX = x;
+    u32 typeIconX = leftX + sMoveMenuInfoIcons[MOVE_INFO_TERA_TYPE_BORDER_TOPLEFT].width - 1;
+    u32 rightX = typeIconX + sMoveMenuInfoIcons[iconId].width - 1;
+    u32 topY = y;
+    u32 bottomY = topY + sMoveMenuInfoIcons[MOVE_INFO_TERA_TYPE_BORDER_TOPLEFT].height;
+    u32 topPixelColor, bottomPixelColor;
+
+    BlitMoveInfoIcon(windowId, iconId, typeIconX, topY);
+    
+    topPixelColor = GetWindowPixelColorIndex(windowId, typeIconX, topY + 3);
+    bottomPixelColor = GetWindowPixelColorIndex(windowId, typeIconX, bottomY);
+    
+    BlitTeraTypeIconBorderToWindow(windowId, MOVE_INFO_TERA_TYPE_BORDER_TOPLEFT, leftX, topY, topPixelColor);
+    BlitTeraTypeIconBorderToWindow(windowId, MOVE_INFO_TERA_TYPE_BORDER_TOPRIGHT, rightX, topY, topPixelColor);
+    
+    BlitTeraTypeIconBorderToWindow(windowId, MOVE_INFO_TERA_TYPE_BORDER_BOTTOMLEFT, leftX, bottomY, bottomPixelColor);
+    BlitTeraTypeIconBorderToWindow(windowId, MOVE_INFO_TERA_TYPE_BORDER_BOTTOMRIGHT, rightX, bottomY, bottomPixelColor);
 }

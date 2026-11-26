@@ -300,6 +300,22 @@ void BlitBitmapRectToWindow(u32 windowId, const u8 *pixels, u16 srcX, u16 srcY, 
     BlitBitmapRect4Bit(&sourceRect, &destRect, srcX, srcY, destX, destY, rectWidth, rectHeight, 0);
 }
 
+void BlitBitmapRectToWindowWithColorKey(u32 windowId, const u8 *pixels, u16 srcX, u16 srcY, u16 srcWidth, int srcHeight, u16 destX, u16 destY, u16 rectWidth, u16 rectHeight, u8 colorKey)
+{
+    struct Bitmap sourceRect;
+    struct Bitmap destRect;
+
+    sourceRect.pixels = (u8*)pixels;
+    sourceRect.width = srcWidth;
+    sourceRect.height = srcHeight;
+
+    destRect.pixels = gWindows[windowId].tileData;
+    destRect.width = WindowWidthPx(windowId);
+    destRect.height = WindowHeightPx(windowId);
+
+    BlitBitmapRect4Bit(&sourceRect, &destRect, srcX, srcY, destX, destY, rectWidth, rectHeight, colorKey);
+}
+
 void FillWindowPixelRect(u32 windowId, u32 fillValue, u16 x, u16 y, u16 width, u16 height)
 {
     struct Bitmap pixelRect;
@@ -500,4 +516,27 @@ u32 WindowWidthPx(u32 windowId)
 u32 WindowHeightPx(u32 windowId)
 {
     return gWindows[windowId].window.height * 8;
+}
+
+u32 GetWindowPixelColorIndex(u32 windowId, u32 x, u32 y)
+{
+    u8 byteVal;
+    u32 tileX, tileY, localX, localY;
+    u32 tileIndex, byteOffset;
+    u8 *windowTileData = (u8 *)GetWindowAttribute(windowId, WINDOW_TILE_DATA);
+
+    tileX = x / 8;
+    tileY = y / 8;
+    localX = x % 8;
+    localY = y % 8;
+
+    tileIndex = tileY * GetWindowAttribute(windowId, WINDOW_WIDTH) + tileX;
+    byteOffset = tileIndex * TILE_SIZE_4BPP + localY * 4 + (localX / 2);
+
+    byteVal = windowTileData[byteOffset];
+
+    if (localX & 1)
+        return (byteVal >> 4) & 0x0F;
+    else
+        return byteVal & 0x0F;
 }

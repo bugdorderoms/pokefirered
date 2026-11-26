@@ -298,6 +298,7 @@ SECTIONS {
 		src/raid_intro.o(.text);
 		src/raid_clear_screen.o(.text);
 		src/battle_raid.o(.text);
+		src/battle_info.o(.text);
     } =0
 
     script_data :
@@ -602,6 +603,7 @@ SECTIONS {
 		src/raid_clear_screen.o(.rodata);
 		src/battle_raid.o(.rodata);
 		src/money.o(.rodata);
+		src/battle_info.o(.rodata);
 
         /* These should not be moved to C files */
         src/m4a_tables.o(.rodata);

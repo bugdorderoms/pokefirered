@@ -1,6 +1,7 @@
 #include "global.h"
 #include "gflib.h"
 #include "battle_damage_calc.h"
+#include "battle_info.h"
 #include "data.h"
 #include "item.h"
 #include "item_menu.h"
@@ -57,6 +58,7 @@ static void MoveInfoPrintPriorityAndCategory(u32 moveSlot);
 static void MoveInfoPrintMoveTarget(u32 moveSlot);
 static void ChangeBattlerSpritesInvisibilities(bool32 invisible);
 static void HandleInputTeamPreview(u32 battlerId);
+static void OpenBattleInfoMenu(u32 battlerId);
 static u32 GetPrevBall(u32 ballId);
 static u32 GetNextBall(u32 ballId);
 
@@ -222,6 +224,8 @@ static void HandleChooseActionAfterDma3(u32 battlerId)
 #if LAST_USED_BALL_THROW
             TryAddLastUsedBallTrigger();
 #endif
+            
+            TryCreateBattleInfoTrigger();
 
             gBattlerControllersData[battlerId].func = HandleInputChooseAction;
         }
@@ -475,7 +479,7 @@ void ActionSelectionDestroyCursorAt(u32 cursorPosition)
     CopyBgTilemapBufferToVram(0);
 }
 
-static inline void TryHideAllTriggerSprites(void)
+static void TryHideAllTriggerSprites(void)
 {
 #if WEATHER_ICON_IN_BATTLE
     ShowOrHideWeatherAnimIcon(TRUE);
@@ -488,6 +492,8 @@ static inline void TryHideAllTriggerSprites(void)
 #if LAST_USED_BALL_THROW
     ShowOrHideLastUsedBall(TRUE);
 #endif
+
+    ShowOrHideBattleInfoTrigger(TRUE);
 }
 
 static void HandleInputChooseAction(u32 battlerId)
@@ -560,7 +566,7 @@ static void HandleInputChooseAction(u32 battlerId)
         {
             PlaySE(SE_SELECT);
             gBattleStruct->lastUsedBall.ackBallUseBtn = FALSE;
-            ShowOrHideLastUsedBall(TRUE); // hide trigger
+            TryHideAllTriggerSprites();
             BtlController_EmitTwoReturnValues(battlerId, BUFFER_B, B_ACTION_THROW_BALL, 0);
             BattleControllerComplete(battlerId);
         }
@@ -646,12 +652,23 @@ static void HandleInputChooseAction(u32 battlerId)
     }
     else if (JOY_NEW(START_BUTTON))
         SwapHpBarsWithHpText();
-#if BATTLE_TEAM_PREVIEW
     else if (JOY_NEW(R_BUTTON))
+    {
+        if (!(gBattleTypeFlags & BATTLE_TYPE_LINK))
+        {
+            PlaySE(SE_SELECT);
+            TryHideAllTriggerSprites();
+            BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 0x10, RGB_BLACK);
+            gBattlerControllersData[battlerId].func = OpenBattleInfoMenu;
+        }
+    }
+#if BATTLE_TEAM_PREVIEW
+    else if (JOY_NEW(L_BUTTON))
     {
         if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
         {
             PlaySE(SE_SELECT);
+            TryHideAllTriggerSprites();
             UpdateOamPriorityInAllHealthboxes(0, TRUE);
             ChangeBattlerSpritesInvisibilities(TRUE);
             DisplayInBattleTeamPreview();
@@ -1358,11 +1375,7 @@ struct
 
 static void MoveInfoPrintMoveNameAndDescription(u32 battlerId)
 {
-    u32 move = sChooseMoveStructOverride.moves[gBattleStruct->battlers[battlerId].moveSelectionCursor].move;
-    
-    // Move's name and description
-    ReformatStringToMaxChars(gBattleMoves[move].description, 0, 30, FALSE);
-    CreateBattleMoveInfoWindowsAndArrows(move);
+    CreateBattleMoveInfoWindowsAndArrows(sChooseMoveStructOverride.moves[gBattleStruct->battlers[battlerId].moveSelectionCursor].move);
 }
 
 static void MoveInfoPrintPowerAndAccuracy(u32 moveSlot)
@@ -1456,13 +1469,34 @@ static void ChangeBattlerSpritesInvisibilities(bool32 invisible)
 
 static void HandleInputTeamPreview(u32 battlerId)
 {
-    if (JOY_NEW(A_BUTTON | B_BUTTON | R_BUTTON | DPAD_ANY))
+    if (JOY_NEW(A_BUTTON | B_BUTTON | L_BUTTON | DPAD_ANY))
     {
         PlaySE(SE_SELECT);
         UpdateOamPriorityInAllHealthboxes(1, FALSE);
         ChangeBattlerSpritesInvisibilities(FALSE);
         HideInBattleTeamPreview();
         gBattlerControllersData[battlerId].func = HandleChooseActionAfterDma3;
+    }
+}
+
+/////////////////
+// BATTLE INFO //
+/////////////////
+
+static void WaitForBattleInfoMenu(u32 battlerId)
+{
+    if (gMain.callback2 == BattleMainCB2 && !gPaletteFade.active)
+        PlayerHandleChooseAction(battlerId);
+}
+
+static void OpenBattleInfoMenu(u32 battlerId)
+{
+    if (!gPaletteFade.active)
+    {
+        FreeAllWindowBuffers();
+        CB2_BattleInfoFromBattle();
+        gBattlerInMenuId = battlerId;
+        gBattlerControllersData[battlerId].func = WaitForBattleInfoMenu;
     }
 }
 

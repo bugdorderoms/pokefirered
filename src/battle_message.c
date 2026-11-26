@@ -2008,7 +2008,7 @@ void BattleStringExpandPlaceholdersToDisplayedString(const u8* src)
     }
     dst[dstId++] = *src;
     
-    ReformatStringToMaxChars(dst, sTextOnWindowsInfo_Normal[B_WIN_MSG].fontId, 40, TRUE);
+    BreakStringAutomatically(dst, sTextOnWindowsInfo_Normal[B_WIN_MSG].fontId, WindowWidthPx(B_WIN_MSG) - 6, TRUE);
     StringCopy(dst, gStringVar4);
 }
 

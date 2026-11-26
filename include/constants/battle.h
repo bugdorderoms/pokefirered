@@ -102,10 +102,10 @@
 #define STATUS2_CONFUSION_TURN(num)    ((num) << 0)
 #define STATUS2_FLINCHED               (1 << 3)
 #define STATUS2_RECHARGE               (1 << 4)
-#define STATUS2_UPROAR                 ((1 << 5) | (1 << 6))
-#define STATUS2_UPROAR_TURN(num)       ((num) << 5)
-#define STATUS2_BIDE                   ((1 << 7) | (1 << 8))
-#define STATUS2_BIDE_TURN(num)         (((num) << 7) & STATUS2_BIDE)
+#define STATUS2_CURSED                 (1 << 5)
+#define STATUS2_FORESIGHT              (1 << 6)
+#define STATUS2_AQUA_RING              (1 << 7)
+#define STATUS2_TURN_ORDER_LOCKED      (1 << 8) // For effects like After You and Round
 #define STATUS2_LOCK_CONFUSE           ((1 << 9) | (1 << 10))
 #define STATUS2_LOCK_CONFUSE_TURN(num) ((num) << 9)
 #define STATUS2_MULTIPLETURNS          (1 << 11)
@@ -120,10 +120,6 @@
 #define STATUS2_DESTINY_BOND           (1 << 20)
 #define STATUS2_ESCAPE_PREVENTION      (1 << 21)
 #define STATUS2_NIGHTMARE              (1 << 22)
-#define STATUS2_CURSED                 (1 << 23)
-#define STATUS2_FORESIGHT              (1 << 24)
-#define STATUS2_AQUA_RING              (1 << 25)
-#define STATUS2_TURN_ORDER_LOCKED      (1 << 26) // For effects like After You and Round
 
 // per-battler statuses
 // These are removed after exiting the battle or switching out
@@ -138,8 +134,8 @@
 #define STATUS3_MINIMIZED             (1 << 8)
 #define STATUS3_ROOTED                (1 << 9)
 #define STATUS3_CHARGED_UP            (1 << 10)
-#define STATUS3_YAWN                  ((1 << 11) | (1 << 12)) // Number of turns to sleep
-#define STATUS3_YAWN_TURN(num)        (((num) << 11) & STATUS3_YAWN)
+#define STATUS3_SMACKED_DOWN          (1 << 11)
+#define STATUS3_ABILITY_NULLIFIED     (1 << 12) // Ability nullified by raid shockwave
 #define STATUS3_IMPRISONED_OTHERS     (1 << 13)
 #define STATUS3_GRUDGE                (1 << 14)
 #define STATUS3_UNDERWATER            (1 << 15)
@@ -149,10 +145,8 @@
 #define STATUS3_HEAL_BLOCK            (1 << 19)
 #define STATUS3_GASTRO_ACID           (1 << 20)
 #define STATUS3_MAGNET_RISE           (1 << 21)
-#define STATUS3_SMACKED_DOWN          (1 << 22)
-#define STATUS3_SKY_DROP_ATTACKER     (1 << 23)
-#define STATUS3_SKY_DROP_TARGET       (1 << 24)
-#define STATUS3_ABILITY_NULLIFIED     (1 << 25) // Ability nullified by raid shockwave
+#define STATUS3_SKY_DROP_ATTACKER     (1 << 22)
+#define STATUS3_SKY_DROP_TARGET       (1 << 23)
 #define STATUS3_SEMI_INVULNERABLE     (STATUS3_UNDERGROUND | STATUS3_ON_AIR | STATUS3_UNDERWATER | STATUS3_VANISHED | STATUS3_SKY_DROPPED)
 #define STATUS3_SKY_DROPPED           (STATUS3_SKY_DROP_ATTACKER | STATUS3_SKY_DROP_TARGET)
 

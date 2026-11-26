@@ -92,7 +92,10 @@ void CB2_ReturnToPartyMenuFromSummaryScreen(void);
 u8 GetPartyIdFromBattleSlot(u32 slot);
 u32 GetItemUseAnimFollowUpCBIdByItemType(u32 itemId);
 void SwapPartyPokemon(struct Pokemon *mon1, struct Pokemon *mon2);
+void LoadPartyMenuAilmentGfx(void);
 
 extern const u8 gText_CantUseHere[];
+
+extern const struct SpriteTemplate gSpriteTemplate_StatusIcons;
 
 #endif // GUARD_PARTY_MENU_H

@@ -202,6 +202,7 @@ enum
 #define GFX_TAG_TEAM_PREVIEW_TRIGGER            (TAG_GIMMICK_INDICATOR_GFX + 1) // Team preview trigger
 #define GFX_TAG_LAST_USED_BALL_THROW            (GFX_TAG_TEAM_PREVIEW_TRIGGER + 1) // Last used ball throw
 #define GFX_TAG_RAID_SHIELD                     (GFX_TAG_LAST_USED_BALL_THROW + 1) // Raid shield
+#define TAG_BATTLE_INFO_TRIGGER_GFX             (GFX_TAG_RAID_SHIELD + 1) // Battle info trigger
 
 #define ENEMY_SHADOW_Y_OFFSET                   27
 
@@ -230,6 +231,8 @@ void TryLoadTeamPreviewTrigger(void);
 void ShowOrHideTeamPreviewTrigger(bool32 hide);
 void DisplayInBattleTeamPreview(void);
 void HideInBattleTeamPreview(void);
+void TryCreateBattleInfoTrigger(void);
+void ShowOrHideBattleInfoTrigger(bool32 hide);
 bool32 CanThrowLastUsedBall(void);
 void TryAddLastUsedBallTrigger(void);
 void ShowOrHideLastUsedBall(bool32 hide);

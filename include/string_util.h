@@ -35,6 +35,6 @@ u32 GetExtCtrlCodeLength(u32 code);
 s32 StringCompareWithoutExtCtrlCodes(const u8 *str1, const u8 *str2);
 void ConvertInternationalString(u8 *s, u32 language);
 void StripExtCtrlCodes(u8 *str);
-u32 ReformatStringToMaxChars(const u8 *src, u32 fontId, u32 maxChars, bool32 allowsJumpLine);
+u32 BreakStringAutomatically(const u8 *src, u32 fontId, u32 maxWidth, bool32 allowsJumpLine);
 
 #endif // GUARD_STRING_UTIL_H

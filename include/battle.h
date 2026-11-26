@@ -175,8 +175,11 @@ struct DisableStruct
              u8 telekinesisTimer:2;
              u8 startedNeutralizingGas:1;
              u8 tormentTimer:2;
-             u8 unused:2;
+             u8 bideTimer:2;
     /*0x1A*/ u8 autotomizeCount;
+    /*0x1B*/ u8 uproarTurns:2;
+             u8 yawnCounter:2;
+             u8 unused:4;
 };
 
 extern struct DisableStruct gDisableStructs[MAX_BATTLERS_COUNT];
@@ -248,30 +251,32 @@ extern struct SpecialStatus gSpecialStatuses[MAX_BATTLERS_COUNT];
 struct SideTimer
 {
     /*0x00*/ u8 reflectTimer:4;
-             u8 lightscreenTimer:4;
+             u8 reflectTimerTotal:4;
     /*0x01*/ u8 reflectBattlerId;
-    /*0x02*/ u8 lightscreenBattlerId;
-    /*0x03*/ u8 mistTimer:3;
+    /*0x02*/ u8 lightscreenTimer:4;
+             u8 lightscreenTimerTotal:4;
+    /*0x03*/ u8 lightscreenBattlerId;
+    /*0x04*/ u8 auroraVeilTimer:4;
+             u8 auroraVeilTimerTotal:4;
+    /*0x05*/ u8 auroraVeilBattlerId;
+    /*0x06*/ u8 mistTimer:3;
              u8 safeguardTimer:3;
              u8 spikesAmount:2;
-    /*0x04*/ u8 mistBattlerId;
-    /*0x05*/ u8 safeguardBattlerId;
-    /*0x06*/ u8 luckyChantTimer:3;
+    /*0x07*/ u8 mistBattlerId;
+    /*0x08*/ u8 safeguardBattlerId;
+    /*0x09*/ u8 luckyChantTimer:3;
              u8 tailwindTimer:3;
              u8 toxicSpikesAmount:2;
-    /*0x07*/ u8 luckyChantBattlerId;
-    /*0x08*/ u8 tailwindBattlerId;
-    /*0x09*/ u8 followmeSet:1;
+    /*0x0A*/ u8 luckyChantBattlerId;
+    /*0x0B*/ u8 tailwindBattlerId;
+    /*0x0C*/ u8 followmeSet:1;
              u8 followmePowder:1;
              u8 gMaxWildfireTimer:3;
              u8 gMaxVolcalithTimer:3;
-    /*0x0A*/ u8 followmeTarget;
-    /*0x0B*/ u8 auroraVeilTimer:4;
-             u8 gMaxVineLashTimer:3;
-             u8 unused:1;
-    /*0x0C*/ u8 auroraVeilBattlerId;
-    /*0x0D*/ u8 gMaxCannonadeTimer:3;
-             u8 unused2:5;
+    /*0x0D*/ u8 followmeTarget;
+    /*0x0E*/ u8 gMaxVineLashTimer:3;
+             u8 gMaxCannonadeTimer:3;
+             u8 unused:2;
 };
 
 extern struct SideTimer gSideTimers[B_SIDE_COUNT];
@@ -284,7 +289,10 @@ struct FieldTimer
              u32 trickRoomTimer:3;
              u32 wonderRoomTimer:3;
              u32 magicRoomTimer:3;
-             u32 unused:14;
+             u32 terrainTimer:4;
+             u32 terrainTimerTotal:4;
+             u32 unused:6;
+    /*0x04*/ u8 terrainSide;
 };
 
 extern struct BattlePokemon gBattleMons[MAX_BATTLERS_COUNT];
@@ -504,10 +512,8 @@ struct BattleStruct
     /*0x012*/ u8 expGetterBattlerId;
     /*0x013*/ u8 battleTurnCounter;
     /*0x014*/ u8 weatherDuration:4;
-    /*0x014*/ u8 zMoveMsgDone:1;
-    /*0x014*/ u8 dynamaxMsgDone:1;
-    /*0x014*/ u8 firstSuperEffectiveHitTakenMsgState:2;
-    /*0x015*/ u8 switchInAbilityPostponed; // For switch in abilities, bit flags
+    /*0x014*/ u8 weatherDurationTotal:4;
+    /*0x015*/ u8 weatherSide;
     /*0x016*/ u8 safariEscapeFactor;
     /*0x017*/ u8 safariCatchFactor;
     /*0x018*/ u8 safariGoNearCounter;
@@ -554,8 +560,13 @@ struct BattleStruct
     /*0x079*/ u8 switchoutAbilitiesState;
     /*0x07A*/ u8 endBattleBattlerIdOrSide;
     /*0x07B*/ u8 endBattlePartyId:3;
-    /*0x07B*/ u8 unused:5;
-    /*0x07C*/ struct {
+    /*0x07B*/ u8 zMoveMsgDone:1;
+    /*0x07B*/ u8 dynamaxMsgDone:1;
+    /*0x07B*/ u8 firstSuperEffectiveHitTakenMsgState:2;
+    /*0x07B*/ u8 unused:1;
+    /*0x07C*/ u8 battleInfoTriggerSpriteId;
+    /*0x07D*/ u8 switchInAbilityPostponed; // For switch in abilities, bit flags
+    /*0x07E*/ struct {
                   u8 calls:5;
                   u8 usedAdrenalineOrb:1;
                   u8 lastCallFailed:1;

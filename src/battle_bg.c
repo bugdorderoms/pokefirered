@@ -812,17 +812,19 @@ void CreateBattleMoveInfoWindowsAndArrows(u32 move)
     {
         gBattleStruct->moveInfo.windowIds[i] = windowId = AddWindow(&sMoveInfoWindowTemplates[i]);
         FillWindowPixelBuffer(windowId, PIXEL_FILL(15));
+        
+        windowWidth = WindowWidthPx(windowId);
 
         if (i == 0) // Move name window
         {
-            windowWidth = WindowWidthPx(windowId);
-            
             DrawMoveInfoWindowBorder(windowId, windowWidth);
             AddTextPrinterParameterized3(windowId, GetFontIdToFit(gBattleMoves[move].name, FONT_SMALL, 0, windowWidth - 10), 4, 3, colors, 0xFF, gBattleMoves[move].name);
         }
         else
+        {
+            BreakStringAutomatically(gBattleMoves[move].description, FONT_SMALL, windowWidth - 6, FALSE);
             AddTextPrinterParameterized3(windowId, FONT_SMALL, 4, 3, colors, 0xFF, gStringVar4);
-        
+        }
         PutWindowTilemap(windowId);
         CopyWindowToVram(windowId, COPYWIN_BOTH);
     }

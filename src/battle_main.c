@@ -2785,7 +2785,7 @@ static bool32 TryStartOverworldWeather(void)
             if (!(gBattleWeather & B_WEATHER_RAIN_ANY))
             {
                 gBattleWeather = B_WEATHER_RAIN_NORMAL;
-                gBattleStruct->weatherDuration = 0;
+                gBattleStruct->weatherDuration = gBattleStruct->weatherDurationTotal = 0;
                 gBattleScripting.animArg1 = B_ANIM_RAIN_CONTINUES;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_STARTED_RAIN;
                 effect = TRUE;
@@ -2795,7 +2795,7 @@ static bool32 TryStartOverworldWeather(void)
             if (!(gBattleWeather & B_WEATHER_SANDSTORM))
             {
                 gBattleWeather = B_WEATHER_SANDSTORM;
-                gBattleStruct->weatherDuration = 0;
+                gBattleStruct->weatherDuration = gBattleStruct->weatherDurationTotal = 0;
                 gBattleScripting.animArg1 = B_ANIM_SANDSTORM_CONTINUES;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SANDSTORM_UP;
                 effect = TRUE;
@@ -2806,7 +2806,7 @@ static bool32 TryStartOverworldWeather(void)
             if (!(gBattleWeather & B_WEATHER_HAIL))
             {
                 gBattleWeather = B_WEATHER_HAIL;
-                gBattleStruct->weatherDuration = 0;
+                gBattleStruct->weatherDuration = gBattleStruct->weatherDurationTotal = 0;
                 gBattleScripting.animArg1 = B_ANIM_HAIL_CONTINUES;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_STARTED_HAIL;
                 effect = TRUE;
@@ -2816,7 +2816,7 @@ static bool32 TryStartOverworldWeather(void)
             if (!(gBattleWeather & B_WEATHER_SUN_ANY))
             {
                 gBattleWeather = B_WEATHER_SUN_NORMAL;
-                gBattleStruct->weatherDuration = 0;
+                gBattleStruct->weatherDuration = gBattleStruct->weatherDurationTotal = 0;
                 gBattleScripting.animArg1 = B_ANIM_SUN_CONTINUES;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_SUN_TURN_HARSH;
                 effect = TRUE;
@@ -2828,7 +2828,7 @@ static bool32 TryStartOverworldWeather(void)
             if (!(gBattleWeather & B_WEATHER_FOG))
             {
                 gBattleWeather = B_WEATHER_FOG;
-                gBattleStruct->weatherDuration = 0;
+                gBattleStruct->weatherDuration = gBattleStruct->weatherDurationTotal = 0;
                 gBattleScripting.animArg1 = B_ANIM_FOG_CONTINUES;
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_DEEP_FOG;
                 effect = TRUE;

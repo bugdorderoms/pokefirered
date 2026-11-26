@@ -428,7 +428,7 @@ static void SpriteCB_GimmickTrigger(struct Sprite *sprite)
 ////////////////////////
 
 // Updates current indicator sprite frame.
-static void UpdateGimmickIndicatorSprite(struct Sprite *sprite, u32 indicatorId)
+void UpdateGimmickIndicatorSprite(struct Sprite *sprite, u32 indicatorId)
 {
     SetPartyHPBarSprite(sprite, indicatorId);
     UpdateMonIconFrame(sprite);

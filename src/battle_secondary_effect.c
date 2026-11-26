@@ -294,10 +294,10 @@ bool32 DoMoveEffect(bool32 primary, const u8 *scriptStr, u32 flags)
             SetMoveEffect(gBattleTerrainTable[gBattleTerrain].secretPowerEffect, FALSE, FALSE);
             return DoMoveEffect(primary, scriptStr, 0);
         case MOVE_EFFECT_UPROAR:
-            if (!(gBattleMons[gEffectBattler].status2 & STATUS2_UPROAR))
+            if (gDisableStructs[gEffectBattler].uproarTurns == 0)
             {
+                gDisableStructs[gEffectBattler].uproarTurns = 3;
                 gBattleMons[gEffectBattler].status2 |= STATUS2_MULTIPLETURNS;
-                gBattleMons[gEffectBattler].status2 |= STATUS2_UPROAR_TURN(3);
                 gBattleStruct->battlers[gEffectBattler].lockedMove = gCurrentMove;
                 effect = 2;
             }

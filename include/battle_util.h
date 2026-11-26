@@ -41,6 +41,7 @@ struct BattleWeatherInfo
     u8 continueMessage;
     u8 endMessage;
     u8 animation;
+    u8 battleInfoLabel;
 };
 
 // Flags for CheckMoveLimitations
@@ -142,6 +143,7 @@ void SetIllusionMon(u32 battler, bool32 canDisguiseAsAlly);
 void ClearIllusionMon(u32 battler);
 bool32 TryRemoveIllusion(u32 battler);
 u32 GetPartyMonIdForIllusion(u32 battler, struct Pokemon *party, u32 partyCount, struct Pokemon *illusionMon, bool32 canDisguiseAsAlly);
+void GetBattlerVisualTypes(u32 battlerId, u32 *types);
 bool32 MoveIsAffectedBySheerForce(u32 move);
 bool32 ReceiveSheerForceBoost(u32 battler, u32 move);
 bool32 CompareStat(u32 battlerId, u32 statId, s8 cmpTo, u32 cmpKind);

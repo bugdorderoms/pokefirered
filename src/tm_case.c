@@ -590,7 +590,7 @@ static void TMCase_MoveCursor_UpdatePrintedDescription(u32 itemId)
 
     if (itemId != ITEM_NONE)
     {
-        ReformatStringToMaxChars(ItemId_GetDescription(itemId), 2, 30, FALSE);
+        BreakStringAutomatically(ItemId_GetDescription(itemId), 2, 150, FALSE);
         str = gStringVar4;
     }
     else

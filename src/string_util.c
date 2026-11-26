@@ -657,10 +657,10 @@ void StripExtCtrlCodes(u8 *str)
     str[destIndex] = 0xFF;
 }
 
-u32 ReformatStringToMaxChars(const u8 *src, u32 fontId, u32 maxChars, bool32 allowsJumpLine)
+u32 BreakStringAutomatically(const u8 *src, u32 fontId, u32 maxWidth, bool32 allowsJumpLine)
 {
     u8 buffer[1000], *lineStart, *dest = gStringVar4;
-    u32 k = 0, numLines = 1, maxWidth = 5 * maxChars;
+    u32 k = 0, numLines = 1;
     bool32 clearedPrompt = FALSE; // handle logic for prompt clear. "\p".
 
     memset(dest, 0xFF, 1000);
