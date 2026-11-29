@@ -16,6 +16,30 @@ u16 Random(void); // Returns a 16-bit pseudorandom number
 // Returns a 32-bit pseudorandom number
 #define Random32() (Random() | (Random() << 16))
 
+void Shuffle8(void *data, size_t n);
+void Shuffle16(void *data, size_t n);
+void Shuffle32(void *data, size_t n);
+void ShuffleN(void *data, size_t n, size_t size);
+
+static inline void Shuffle(void *data, size_t n, size_t size)
+{
+    switch (size)
+    {
+        case 1:
+            Shuffle8(data, n);
+            break;
+        case 2:
+            Shuffle16(data, n);
+            break;
+        case 4:
+            Shuffle32(data, n);
+            break;
+        default:
+            ShuffleN(data, n, size);
+            break;
+    }
+}
+
 /* Structured random number generator.
  * Instead of the caller converting bits from Random() to a meaningful
  * value, the caller provides metadata that is used to return the
@@ -27,6 +51,10 @@ u16 Random(void); // Returns a 16-bit pseudorandom number
  *
  * RandomUniform(tag, lo, hi) returns a number from lo to hi inclusive
  * with uniform probability.
+ *
+ * RandomUniformExcept(tag, lo, hi, reject) returns a number from lo to
+ * hi inclusive with uniform probability, excluding those for which
+ * reject returns TRUE.
  *
  * RandomElement(tag, array) returns an element in array with uniform
  * probability. The array must be known at compile-time (e.g. a global
@@ -217,10 +245,12 @@ enum RandomTag
     })
 
 u32 RandomUniform(u32 randomTag, u32 lo, u32 hi);
+u32 RandomUniformExcept(u32 randomTag, u32 lo, u32 hi, bool32 (*reject)(u32));
 u32 RandomWeightedArray(u32 randomTag, u32 sum, u32 n, const u8 *weights);
 const void *RandomElementArray(u32 RandomTag, const void *array, u32 size, u32 count);
 
 u32 RandomUniformDefault(u32 randomTag, u32 lo, u32 hi);
+u32 RandomUniformExceptDefault(u32 randomTag, u32 lo, u32 hi, bool32 (*reject)(u32));
 u32 RandomWeightedArrayDefault(u32 randomTag, u32 sum, u32 n, const u8 *weights);
 const void *RandomElementArrayDefault(u32 RandomTag, const void *array, u32 size, u32 count);
 

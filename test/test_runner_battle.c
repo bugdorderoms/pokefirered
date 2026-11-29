@@ -346,7 +346,46 @@ u32 RandomUniform(u32 randomTag, u32 lo, u32 hi)
         {
             Test_ExitWithResult(TEST_RESULT_ERROR, SourceLine(0), "RandomUniform called with inconsistent trials %d and %d", STATE->trials, n);
         }
-        STATE->trialRatio = Q_4_12(1) / n;
+        STATE->trialRatio = Q_4_12(1) / STATE->trials;
+        return STATE->runTrial + lo;
+    }
+    return hi;
+}
+
+u32 RandomUniformExcept(u32 randomTag, u32 lo, u32 hi, bool32 (*reject)(u32))
+{
+    const struct BattlerTurn *turn = NULL;
+    u32 default_;
+
+    if (gCurrentTurnActionNumber < gBattlersCount)
+    {
+        u32 battlerId = gBattlerByTurnOrder[gCurrentTurnActionNumber];
+        turn = &DATA.battleRecordTurns[gBattleStruct->battleTurnCounter][battlerId];
+        
+        if (turn && turn->rng.tag == randomTag)
+        {
+            if (reject(turn->rng.value))
+                Test_ExitWithResult(TEST_RESULT_INVALID, SourceLine(0), "WITH_RNG specified a rejected value (%d)", turn->rng.value);
+            
+            return turn->rng.value;
+        }
+    }
+
+    if (randomTag == STATE->rngTag && CanCheckRngTag())
+    {
+        if (STATE->trials == 1)
+        {
+            u32 i, n = 0;
+            
+            for (i = lo; i < hi; i++)
+            {
+                if (!reject(i))
+                    n++;
+            }
+            STATE->trials = n;
+            PrintTestName();
+        }
+        STATE->trialRatio = Q_4_12(1) / STATE->trials;
         return STATE->runTrial + lo;
     }
     return default_;
