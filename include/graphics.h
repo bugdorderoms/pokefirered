@@ -939,8 +939,10 @@ extern const u32 gBattleAnimFogTilemap[];
 extern const u16 gDefaultWeatherSpritePalette[];
 
 // party_menu
-extern const u32 gPartyMenuPokeball_Gfx[];
-extern const u32 gPartyMenuPokeball_Pal[];
+extern const u32 gPartyMenuPokeball_Pal1[];
+extern const u32 gPartyMenuPokeball_Pal2[];
+extern const u32 gPartyMenuPokeball_Pal3[];
+extern const u32 gPartyMenuPokeball_Pal4[];
 extern const u32 gPartyMenuPokeballSmall_Gfx[];
 extern const u32 gStatusGfx_Icons[];
 extern const u32 gStatusPal_Icons[];

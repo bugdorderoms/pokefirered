@@ -1887,7 +1887,7 @@ bool32 HealStatusConditions(struct Pokemon *mon, u32 statusToHeal, u32 battleId)
     u32 monStatus = GetMonData(mon, MON_DATA_STATUS_ID, NULL);
     
     // Heals all status or a specific one
-    if ((statusToHeal == STATUS1_NONE && monStatus != STATUS1_NONE) || statusToHeal == monStatus)
+    if ((statusToHeal == STATUS1_ANY && monStatus != STATUS1_NONE) || statusToHeal == monStatus)
     {
         CopyStatusStringToBattleBuffer1(monStatus);
         

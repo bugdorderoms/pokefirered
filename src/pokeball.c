@@ -23,6 +23,9 @@ struct Pokeball
     u8 particleId:2;
     u8 particleAnimNum:5;
     u8 hasOpenPokeballGfx:1;
+    u8 partyMenuBallPalIndex:2;
+    u8 unused:6;
+    const u32 *partyMenuBallIcon; // LZ77 compressed pixel data.
 };
 
 struct CaptureStar
@@ -272,6 +275,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 1,
         .fadeColor = RGB(23, 20, 28),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_MasterBall,
+        .partyMenuBallPalIndex = 2,
     },
     
     [ITEM_TO_BALL(ITEM_ULTRA_BALL)] =
@@ -283,6 +288,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 5,
         .fadeColor = RGB(31, 31, 15),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_UltraBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_GREAT_BALL)] =
@@ -294,6 +301,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 0,
         .fadeColor = RGB(16, 23, 30),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_GreatBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_POKE_BALL)] =
@@ -305,6 +314,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 0,
         .fadeColor = RGB(31, 22, 30),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_PokeBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_SAFARI_BALL)] =
@@ -316,6 +327,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 0,
         .fadeColor = RGB(23, 30, 20),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_SafariBall,
+        .partyMenuBallPalIndex = 1,
     },
     
     [ITEM_TO_BALL(ITEM_NET_BALL)] =
@@ -327,6 +340,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 2,
         .fadeColor = RGB(21, 31, 25),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_NetBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_DIVE_BALL)] =
@@ -337,6 +352,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 2,
         .fadeColor = RGB(12, 25, 30),
+        .partyMenuBallIcon = sPartyMenuGfx_DiveBall,
+        .partyMenuBallPalIndex = 2,
     },
     
     [ITEM_TO_BALL(ITEM_NEST_BALL)] =
@@ -348,6 +365,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 3,
         .fadeColor = RGB(30, 27, 10),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_NestBall,
+        .partyMenuBallPalIndex = 1,
     },
     
     [ITEM_TO_BALL(ITEM_REPEAT_BALL)] =
@@ -359,6 +378,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 5,
         .fadeColor = RGB(31, 24, 16),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_RepeatBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_TIMER_BALL)] =
@@ -370,6 +391,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 5,
         .fadeColor = RGB(29, 30, 30),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_TimerBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_LUXURY_BALL)] =
@@ -380,6 +403,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 4,
         .fadeColor = RGB(31, 17, 10),
+        .partyMenuBallIcon = sPartyMenuGfx_LuxuryBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_PREMIER_BALL)] =
@@ -390,6 +415,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 4,
         .fadeColor = RGB(31, 9, 10),
+        .partyMenuBallIcon = sPartyMenuGfx_PremierBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_PARK_BALL)] =
@@ -401,6 +428,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 5,
         .fadeColor = RGB(31, 31, 15),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_ParkBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_CHERISH_BALL)] =
@@ -412,6 +441,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 0,
         .fadeColor = RGB(25, 4, 3),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_CherishBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_DUSK_BALL)] =
@@ -423,6 +454,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 2,
         .fadeColor = RGB(7, 1, 13),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_DuskBall,
+        .partyMenuBallPalIndex = 1,
     },
     
     [ITEM_TO_BALL(ITEM_HEAL_BALL)] =
@@ -434,6 +467,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 0,
         .fadeColor = RGB(31, 23, 27),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_HealBall,
+        .partyMenuBallPalIndex = 3,
     },
     
     [ITEM_TO_BALL(ITEM_QUICK_BALL)] =
@@ -445,6 +480,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 4,
         .fadeColor = RGB(16, 25, 30),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_QuickBall,
+        .partyMenuBallPalIndex = 3,
     },
     
     [ITEM_TO_BALL(ITEM_FAST_BALL)] =
@@ -456,6 +493,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleAnimNum = 4,
         .fadeColor = RGB(29, 17, 8),
         .hasOpenPokeballGfx = TRUE,
+        .partyMenuBallIcon = sPartyMenuGfx_FastBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_LEVEL_BALL)] =
@@ -466,6 +505,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 1,
         .particleAnimNum = 5,
         .fadeColor = RGB(24, 4, 4),
+        .partyMenuBallIcon = sPartyMenuGfx_LevelBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_LURE_BALL)] =
@@ -476,6 +517,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 2,
         .fadeColor = RGB(9, 22, 27),
+        .partyMenuBallIcon = sPartyMenuGfx_LureBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_HEAVY_BALL)] =
@@ -486,6 +529,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 1,
         .particleAnimNum = 0,
         .fadeColor = RGB(7, 11, 20),
+        .partyMenuBallIcon = sPartyMenuGfx_HeavyBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_LOVE_BALL)] =
@@ -496,6 +541,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 3,
         .fadeColor = RGB(31, 19, 26),
+        .partyMenuBallIcon = sPartyMenuGfx_LoveBall,
+        .partyMenuBallPalIndex = 2,
     },
     
     [ITEM_TO_BALL(ITEM_FRIEND_BALL)] =
@@ -506,6 +553,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 3,
         .fadeColor = RGB(17, 24, 7),
+        .partyMenuBallIcon = sPartyMenuGfx_FriendBall,
+        .partyMenuBallPalIndex = 1,
     },
     
     [ITEM_TO_BALL(ITEM_MOON_BALL)] =
@@ -516,6 +565,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 1,
         .particleAnimNum = 4,
         .fadeColor = RGB(30, 25, 8),
+        .partyMenuBallIcon = sPartyMenuGfx_MoonBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_SPORT_BALL)] =
@@ -526,6 +577,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 0,
         .fadeColor = RGB(31, 31, 15),
+        .partyMenuBallIcon = sPartyMenuGfx_SportBall,
+        .partyMenuBallPalIndex = 0,
     },
     
     [ITEM_TO_BALL(ITEM_BEAST_BALL)] =
@@ -536,6 +589,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 5,
         .fadeColor = RGB(31, 31, 15),
+        .partyMenuBallIcon = sPartyMenuGfx_BeastBall,
+        .partyMenuBallPalIndex = 3,
     },
     
     [ITEM_TO_BALL(ITEM_DREAM_BALL)] =
@@ -546,6 +601,8 @@ static const struct Pokeball sPokeballs[NUM_POKE_BALL_GRAPHICS + 1] =
         .particleId = 0,
         .particleAnimNum = 5,
         .fadeColor = RGB(31, 31, 15),
+        .partyMenuBallIcon = sPartyMenuGfx_DreamBall,
+        .partyMenuBallPalIndex = 2,
     },
     
     [ITEM_TO_BALL(DYNAMAX_BALL)] =
@@ -658,16 +715,26 @@ u32 GetBattlerPokeballItemId(u32 battlerId)
     return GetMonData(GetBattlerIllusionPartyIndexPtr(battlerId), MON_DATA_POKEBALL);
 }
 
+const u32 *GetPartyMenuPokeballIconGfx(u32 ballId)
+{
+    return sPokeballs[ballId].partyMenuBallIcon;
+}
+
+u32 GetPartyMenuPokeballIconPaletteIndex(u32 ballId)
+{
+    return sPokeballs[ballId].partyMenuBallPalIndex;
+}
+
+////////////////////////
+// BALL SEND OUT ANIM //
+////////////////////////
+
 #define tFrames          data[0]
 #define tThrowId         data[1]
 #define tBattler         data[2]
 #define tOpponentBattler data[3]
 
 #define sBattler         data[6]
-
-////////////////////////
-// BALL SEND OUT ANIM //
-////////////////////////
 
 void DoPokeballSendOutAnimation(u32 battlerId, u32 kindOfThrow)
 {

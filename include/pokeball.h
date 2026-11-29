@@ -23,5 +23,7 @@ u32 CreateTradePokeballSprite(u32 monSpriteId, u32 battlerId, u32 x, u32 y, u32 
 u32 LaunchBallStarsTask(u8 x, u8 y, u32 priority, u32 subpriority, u32 ballId);
 u32 LaunchBallFadeMonTask(bool32 unFadeLater, u32 battlerId, u32 arg2, u32 ballId);
 void CreateStarsWhenBallClicks(struct Sprite *sprite);
+const u32 *GetPartyMenuPokeballIconGfx(u32 ballId);
+u32 GetPartyMenuPokeballIconPaletteIndex(u32 ballId);
 
 #endif // GUARD_POKEBALL_H

@@ -78,6 +78,17 @@
 #include "constants/songs.h"
 #include "constants/sound.h"
 
+enum
+{
+    TAG_STATUS_ICONS = 1200,
+    TAG_POKEBALL_ICON,
+    TAG_POKEBALL_ICON_SMALL = TAG_POKEBALL_ICON + POKE_BALL_ITEMS_END,
+    TAG_POKEBALL_ICON_PAL_0,
+    TAG_POKEBALL_ICON_PAL_1,
+    TAG_POKEBALL_ICON_PAL_2,
+    TAG_POKEBALL_ICON_PAL_3
+};
+
 #define PARTY_PAL_SELECTED     Bit(0)
 #define PARTY_PAL_FAINTED      Bit(1)
 #define PARTY_PAL_TO_SWITCH    Bit(2)
@@ -233,11 +244,11 @@ static void DisplayPartyPokemonHP(u32 hp, u32 maxHp, struct PartyMenuBox *menuBo
 static void DisplayPartyPokemonMaxHP(u32 maxhp, struct PartyMenuBox *menuBox);
 static void DisplayPartyPokemonHPBar(u32 hp, u32 maxhp, struct PartyMenuBox *menuBox);
 static void CreatePartyMonIconSpriteParameterized(u32 species, struct PartyMenuBox *menuBox, u32 priority);
-static void CreatePartyMonHeldItemSpriteParameterized(u32 slot, u32 species, u32 item, struct PartyMenuBox *menuBox, u32 priority);
-static void CreatePartyMonPokeballSpriteParameterized(u32 species, struct PartyMenuBox *menuBox);
+static void CreatePartyMonHeldItemSpriteParameterized(u32 slot, u32 species, u32 item, struct PartyMenuBox *menuBox);
+static void CreatePartyMonPokeballSpriteParameterized(u32 species, u32 pokeball, struct PartyMenuBox *menuBox);
 static void CreatePartyMonStatusSpriteParameterized(u32 species, u32 status, struct PartyMenuBox *menuBox);
 static void CreatePartyMonIconSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox, u32 slot);
-static void CreatePartyMonHeldItemSprite(u32 slot, struct Pokemon *mon, struct PartyMenuBox *menuBox, u32 priority);
+static void CreatePartyMonHeldItemSprite(u32 slot, struct Pokemon *mon, struct PartyMenuBox *menuBox);
 static void CreatePartyMonPokeballSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox);
 static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox);
 static void CreateCancelConfirmPokeballSprites(void);
@@ -277,7 +288,7 @@ static void UpdatePartyMonHPBar(u32 spriteId, struct Pokemon *mon);
 static void SpriteCB_UpdatePartyMonIcon(struct Sprite *sprite);
 static void SpriteCB_BouncePartyMonIcon(struct Sprite *sprite);
 static void SpriteCB_HeldItem(struct Sprite *sprite);
-static u32 DestroyPartyMonHeldItemSprite(u32 slot, struct PartyMenuBox *menuBox);
+static void DestroyPartyMonHeldItemSprite(u32 slot, struct PartyMenuBox *menuBox);
 static void UpdatePartyMonIconSpecies(struct PartyMenuBox *menuBox, u32 species);
 static void UpdatePartyPokemonAilmentGfxAndLevelCheck(struct Pokemon *mon, u32 slot);
 static void SetPartyMonAilmentGfx(struct Pokemon *mon, struct PartyMenuBox *menuBox);
@@ -1704,15 +1715,15 @@ static void CreatePartyMonSprites(u32 slot)
         if (gMultiPartnerParty[actualSlot].species)
         {
             CreatePartyMonIconSpriteParameterized(gMultiPartnerParty[actualSlot].species, &sPartyMenuBoxes[slot], 0);
-            CreatePartyMonHeldItemSpriteParameterized(slot, gMultiPartnerParty[actualSlot].species, gMultiPartnerParty[actualSlot].heldItem, &sPartyMenuBoxes[slot], 0);
-            CreatePartyMonPokeballSpriteParameterized(gMultiPartnerParty[actualSlot].species, &sPartyMenuBoxes[slot]);
+            CreatePartyMonHeldItemSpriteParameterized(slot, gMultiPartnerParty[actualSlot].species, gMultiPartnerParty[actualSlot].heldItem, &sPartyMenuBoxes[slot]);
+            CreatePartyMonPokeballSpriteParameterized(gMultiPartnerParty[actualSlot].species, gMultiPartnerParty[actualSlot].pokeball, &sPartyMenuBoxes[slot]);
             CreatePartyMonStatusSpriteParameterized(gMultiPartnerParty[actualSlot].species, gMultiPartnerParty[actualSlot].hp == 0 ? AILMENT_FNT : GetAilmentFromStatus(gMultiPartnerParty[actualSlot].status.id), &sPartyMenuBoxes[slot]);
         }
     }
     else if (GetMonData(&gPlayerParty[slot], MON_DATA_SPECIES))
     {
         CreatePartyMonIconSprite(&gPlayerParty[slot], &sPartyMenuBoxes[slot], slot);
-        CreatePartyMonHeldItemSprite(slot, &gPlayerParty[slot], &sPartyMenuBoxes[slot], 1);
+        CreatePartyMonHeldItemSprite(slot, &gPlayerParty[slot], &sPartyMenuBoxes[slot]);
         CreatePartyMonPokeballSprite(&gPlayerParty[slot], &sPartyMenuBoxes[slot]);
         CreatePartyMonStatusSprite(&gPlayerParty[slot], &sPartyMenuBoxes[slot]);
     }
@@ -1789,8 +1800,10 @@ static void SpriteCB_UpdatePartyMonIcon(struct Sprite *sprite)
 
 static void UpdatePartyMonIconSpecies(struct PartyMenuBox *menuBox, u32 species)
 {
+    u32 priority = gSprites[menuBox->monSpriteId].oam.priority;
+    
     DestroyMonIcon(&gSprites[menuBox->monSpriteId]);
-    CreatePartyMonIconSpriteParameterized(species, menuBox, 1);
+    CreatePartyMonIconSpriteParameterized(species, menuBox, priority);
 }
 
 void UpdateCurrentPartyMonIconSpecies(u32 species)
@@ -1798,14 +1811,14 @@ void UpdateCurrentPartyMonIconSpecies(u32 species)
     UpdatePartyMonIconSpecies(&sPartyMenuBoxes[gPartyMenu.slotId], species);
 }
 
-static void CreatePartyMonHeldItemSprite(u32 slot, struct Pokemon *mon, struct PartyMenuBox *menuBox, u32 priority)
+static void CreatePartyMonHeldItemSprite(u32 slot, struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
-    CreatePartyMonHeldItemSpriteParameterized(slot, GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_HELD_ITEM), menuBox, priority);
+    CreatePartyMonHeldItemSpriteParameterized(slot, GetMonData(mon, MON_DATA_SPECIES), GetMonData(mon, MON_DATA_HELD_ITEM), menuBox);
 }
 
 #define GET_ITEM_SPRITE_TAG(slot) (0xD750 + slot)
 
-static void CreatePartyMonHeldItemSpriteParameterized(u32 slot, u32 species, u32 item, struct PartyMenuBox *menuBox, u32 priority)
+static void CreatePartyMonHeldItemSpriteParameterized(u32 slot, u32 species, u32 item, struct PartyMenuBox *menuBox)
 {
     if (species)
     {
@@ -1814,20 +1827,15 @@ static void CreatePartyMonHeldItemSpriteParameterized(u32 slot, u32 species, u32
         menuBox->itemSpriteId = AddItemIconObjectWithCustomObjectTemplate(&sSpriteTemplate_ItemIcon, tag, tag, item);
         gSprites[menuBox->itemSpriteId].x = menuBox->spriteCoords[2];
         gSprites[menuBox->itemSpriteId].y = menuBox->spriteCoords[3];
-        gSprites[menuBox->itemSpriteId].oam.priority = priority;
         gSprites[menuBox->itemSpriteId].invisible = (item == ITEM_NONE);
+        gSprites[menuBox->itemSpriteId].oam.priority = gSprites[menuBox->monSpriteId].oam.priority;
     }
 }
 
-// Returns the icon's priority. So another sprite can be created preserving the priority.
-static u32 DestroyPartyMonHeldItemSprite(u32 slot, struct PartyMenuBox *menuBox)
+static void DestroyPartyMonHeldItemSprite(u32 slot, struct PartyMenuBox *menuBox)
 {
-    u32 priority = gSprites[menuBox->itemSpriteId].oam.priority;
     u32 tag = GET_ITEM_SPRITE_TAG(slot);
-    
     DestroyItemIconObj(&gSprites[menuBox->itemSpriteId], tag, tag);
-    
-    return priority;
 }
 
 #undef GET_ITEM_SPRITE_TAG
@@ -1873,15 +1881,14 @@ static void SpriteCB_HeldItem(struct Sprite *sprite)
 }
 
 #define tClosePartyMenu data[0]
-#define tPriority       data[1]
-#define tPriority2      data[2]
+#define tIsMovingItem   data[1]
 
 static void Task_UpdateHeldItemSprites_Step(u32 taskId)
 {
-    CreatePartyMonHeldItemSprite(gPartyMenu.slotId, &gPlayerParty[gPartyMenu.slotId], &sPartyMenuBoxes[gPartyMenu.slotId], gTasks[taskId].tPriority);
+    CreatePartyMonHeldItemSprite(gPartyMenu.slotId, &gPlayerParty[gPartyMenu.slotId], &sPartyMenuBoxes[gPartyMenu.slotId]);
     
-    if (gTasks[taskId].tPriority2 != 0xFF)
-        CreatePartyMonHeldItemSprite(gPartyMenu.slotId2, &gPlayerParty[gPartyMenu.slotId2], &sPartyMenuBoxes[gPartyMenu.slotId2], gTasks[taskId].tPriority2);
+    if (gTasks[taskId].tIsMovingItem)
+        CreatePartyMonHeldItemSprite(gPartyMenu.slotId2, &gPlayerParty[gPartyMenu.slotId2], &sPartyMenuBoxes[gPartyMenu.slotId2]);
     
     if (gTasks[taskId].tClosePartyMenu)
         Task_ClosePartyMenu(taskId);
@@ -1893,8 +1900,9 @@ static void Task_UpdateHeldItemSprite(u32 taskId)
 {
     if (!IsPartyMenuTextPrinterActive())
     {
-        gTasks[taskId].tPriority = DestroyPartyMonHeldItemSprite(gPartyMenu.slotId, &sPartyMenuBoxes[gPartyMenu.slotId]);
-        gTasks[taskId].tPriority2 = 0xFF;
+        DestroyPartyMonHeldItemSprite(gPartyMenu.slotId, &sPartyMenuBoxes[gPartyMenu.slotId]);
+        
+        gTasks[taskId].tIsMovingItem = FALSE;
         gTasks[taskId].tClosePartyMenu = FALSE;
         gTasks[taskId].func = Task_UpdateHeldItemSprites_Step;
     }
@@ -1904,8 +1912,9 @@ static void Task_UpdateHeldItemSpriteAndClosePartyMenu(u32 taskId)
 {
     if (!IsPartyMenuTextPrinterActive())
     {
-        gTasks[taskId].tPriority = DestroyPartyMonHeldItemSprite(gPartyMenu.slotId, &sPartyMenuBoxes[gPartyMenu.slotId]);
-        gTasks[taskId].tPriority2 = 0xFF;
+        DestroyPartyMonHeldItemSprite(gPartyMenu.slotId, &sPartyMenuBoxes[gPartyMenu.slotId]);
+        
+        gTasks[taskId].tIsMovingItem = FALSE;
         gTasks[taskId].tClosePartyMenu = TRUE;
         gTasks[taskId].func = Task_UpdateHeldItemSprites_Step;
     }
@@ -1915,16 +1924,17 @@ static void Task_UpdateHeldItemSpritesAfterMoveItems(u32 taskId)
 {
     if (!IsPartyMenuTextPrinterActive())
     {
-        gTasks[taskId].tPriority = DestroyPartyMonHeldItemSprite(gPartyMenu.slotId, &sPartyMenuBoxes[gPartyMenu.slotId]);
-        gTasks[taskId].tPriority2 = DestroyPartyMonHeldItemSprite(gPartyMenu.slotId2, &sPartyMenuBoxes[gPartyMenu.slotId2]);
+        DestroyPartyMonHeldItemSprite(gPartyMenu.slotId, &sPartyMenuBoxes[gPartyMenu.slotId]);
+        DestroyPartyMonHeldItemSprite(gPartyMenu.slotId2, &sPartyMenuBoxes[gPartyMenu.slotId2]);
+        
+        gTasks[taskId].tIsMovingItem = TRUE;
         gTasks[taskId].tClosePartyMenu = FALSE;
         gTasks[taskId].func = Task_UpdateHeldItemSprites_Step;
     }
 }
 
 #undef tClosePartyMenu
-#undef tPriority
-#undef tPriority2
+#undef tIsMovingItem
 
 static inline u32 CreatePartyMonStatusSpriteInternal(struct PartyMenuBox *menuBox)
 {
@@ -1950,17 +1960,41 @@ static void CreatePartyMonStatusSpriteParameterized(u32 species, u32 status, str
     }
 }
 
+static void LoadPokeballSpriteGfx(u32 pokeball)
+{
+    struct CompressedSpriteSheet spriteSheet = {
+        .data = GetPartyMenuPokeballIconGfx(pokeball),
+        .size = 0x400,
+        .tag = TAG_POKEBALL_ICON + pokeball
+    };
+    LoadCompressedSpriteSheet(&spriteSheet);
+}
+
+static u32 CreatePokeballSprite(u32 pokeball, u32 x, u32 y)
+{
+    struct SpriteTemplate template = sSpriteTemplate_MenuPokeball;
+    
+    template.tileTag = TAG_POKEBALL_ICON + pokeball;
+    template.paletteTag += GetPartyMenuPokeballIconPaletteIndex(pokeball);
+    
+    return CreateSprite(&template, x, y, 8);
+}
+
 static void LoadPartyMenuPokeballGfx(void)
 {
-    LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeball);
+    u32 i;
+    
+    LoadPokeballSpriteGfx(ITEM_TO_BALL(ITEM_POKE_BALL));
     LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);
-    LoadCompressedSpritePalette(&sSpritePalette_MenuPokeball);
+    
+    for (i = 0; i < ARRAY_COUNT(sSpritePalettes_MenuPokeball); i++)
+        LoadCompressedSpritePalette(&sSpritePalettes_MenuPokeball[i]);
 }
 
 // For Cancel when Confirm isnt present
 static u32 CreatePokeballButtonSprite(u32 x, u32 y)
 {
-    u32 spriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, x, y, 8);
+    u32 spriteId = CreatePokeballSprite(ITEM_TO_BALL(ITEM_POKE_BALL), x, y);
     gSprites[spriteId].oam.priority = 2;
     return spriteId;
 }
@@ -2000,22 +2034,25 @@ static void CreateCancelConfirmPokeballSprites(void)
     }
 }
 
-static inline u32 CreatePartyMonPokeballSpriteInternal(struct PartyMenuBox *menuBox)
+static u32 CreatePartyMonPokeballSpriteInternal(u32 pokeball, struct PartyMenuBox *menuBox)
 {
-    return CreateSprite(&sSpriteTemplate_MenuPokeball, menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
+    if (GetSpriteTileStartByTag(TAG_POKEBALL_ICON + pokeball) == 0xFFFF)
+        LoadPokeballSpriteGfx(pokeball);
+
+    return CreatePokeballSprite(pokeball, menuBox->spriteCoords[6], menuBox->spriteCoords[7]);
 }
 
 static void CreatePartyMonPokeballSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
     if (GetMonData(mon, MON_DATA_SPECIES))
-        menuBox->pokeballSpriteId = CreatePartyMonPokeballSpriteInternal(menuBox);
+        menuBox->pokeballSpriteId = CreatePartyMonPokeballSpriteInternal(GetMonData(mon, MON_DATA_POKEBALL), menuBox);
 }
 
-static void CreatePartyMonPokeballSpriteParameterized(u32 species, struct PartyMenuBox *menuBox)
+static void CreatePartyMonPokeballSpriteParameterized(u32 species, u32 pokeball, struct PartyMenuBox *menuBox)
 {
     if (species)
     {
-        menuBox->pokeballSpriteId = CreatePartyMonPokeballSpriteInternal(menuBox);
+        menuBox->pokeballSpriteId = CreatePartyMonPokeballSpriteInternal(pokeball, menuBox);
         gSprites[menuBox->pokeballSpriteId].oam.priority = 0;
     }
 }
@@ -2086,8 +2123,8 @@ void UpdatePartyAfterPokemonFusion(void)
     PutWindowTilemap(sPartyMenuBoxes[gPartyMenu.slotId2].windowId);
     RenderPartyMenuBox(gPartyMenu.slotId2);
     DestroySprite(&gSprites[sPartyMenuBoxes[gPartyMenu.slotId2].pokeballSpriteId]);
-    DestroySprite(&gSprites[sPartyMenuBoxes[gPartyMenu.slotId2].itemSpriteId]);
-    DestroySprite(&gSprites[sPartyMenuBoxes[gPartyMenu.slotId2].monSpriteId]);
+    DestroyPartyMonHeldItemSprite(gPartyMenu.slotId2, &sPartyMenuBoxes[gPartyMenu.slotId2]);
+    DestroyMonIcon(&gSprites[sPartyMenuBoxes[gPartyMenu.slotId2].monSpriteId]);
     DestroySprite(&gSprites[sPartyMenuBoxes[gPartyMenu.slotId2].statusSpriteId]);
     CompactPartySlots();
 }
@@ -7188,7 +7225,7 @@ static void SlideMultiPartyMenuBoxSpritesOneStep(u32 taskId)
     s16 *data = gTasks[taskId].data;
     u32 i;
 
-    for (i = 3; i < PARTY_SIZE; ++i)
+    for (i = MULTI_PARTY_SIZE; i < PARTY_SIZE; ++i)
     {
         if (gMultiPartnerParty[i - MULTI_PARTY_SIZE].species)
         {

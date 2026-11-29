@@ -841,6 +841,7 @@ static void PrepareOwnMultiPartnerBuffer(u32 offset)
         gMultiPartnerParty[i].status.counter = GetMonData(&gPlayerParty[offset + i], MON_DATA_STATUS_COUNTER);
         gMultiPartnerParty[i].personality = GetMonData(&gPlayerParty[offset + i], MON_DATA_PERSONALITY);
         gMultiPartnerParty[i].gender = GetMonGender(&gPlayerParty[offset + i]);
+        gMultiPartnerParty[i].pokeball = GetMonData(&gPlayerParty[offset + i], MON_DATA_POKEBALL);
         StripExtCtrlCodes(nick);
         if (GetMonData(&gPlayerParty[offset + i], MON_DATA_LANGUAGE) != LANGUAGE_JAPANESE)
         {

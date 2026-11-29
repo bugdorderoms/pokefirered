@@ -8089,7 +8089,7 @@ static void atkAE_healpartystatus(void)
                 {
                     struct Pokemon *mon = &GetBattlerParty(gBattlerAttacker)[partyId];
                     
-                    if (IsMonValidSpecies(mon) && !HealStatusConditions(mon, STATUS1_NONE, MAX_BATTLERS_COUNT))
+                    if (IsMonValidSpecies(mon) && !HealStatusConditions(mon, STATUS1_ANY, MAX_BATTLERS_COUNT))
                     {
                         PrepareMonNickBuffer(gBattleTextBuff2, gBattlerAttacker, partyId);
                         BattleScriptCall(BattleScript_HealBellActivateOnParty);

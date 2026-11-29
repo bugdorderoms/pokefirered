@@ -61,12 +61,20 @@ with open(f'{file_path}/include/constants/tms.h', 'r') as file:
 pokeballs = []
 
 # Append ball open graphics
-pokeballs.append(f'static const u32 sOpenPokeballGfx[] = INCBIN_U32("graphics/interface/ball_open.4bpp.lz");\n\n')
+pokeballs.append(f'static const u32 sOpenPokeballGfx[] = INCBIN_U32("graphics/interface/ball_open.4bpp.lz");\n\n'
+                 f'const u32 gPartyMenuPokeball_Pal1[] = INCBIN_U32("graphics/interface/ball/party_menu/balls_pal1.gbapal.lz");\n'
+                 f'const u32 gPartyMenuPokeball_Pal2[] = INCBIN_U32("graphics/interface/ball/party_menu/balls_pal2.gbapal.lz");\n'
+                 f'const u32 gPartyMenuPokeball_Pal3[] = INCBIN_U32("graphics/interface/ball/party_menu/balls_pal3.gbapal.lz");\n'
+                 f'const u32 gPartyMenuPokeball_Pal4[] = INCBIN_U32("graphics/interface/ball/party_menu/balls_pal4.gbapal.lz");\n\n')
 
 # Append all pokeballs graphics and palettes
 for path in glob.glob(f'{file_path}/graphics/interface/ball/*.png'):
     name = os.path.basename(path.removesuffix('.png'))
     formated_name = FormatExtension(name)
+
+    if os.path.exists(f'{file_path}/graphics/interface/ball/party_menu/{name}.png'):
+        pokeballs.append(f'static const u32 sPartyMenuGfx_{formated_name}Ball[] = INCBIN_U32("graphics/interface/ball/party_menu/{name}.4bpp.lz");\n')
+
     pokeballs.append(f'static const u32 sInterfaceGfx_{formated_name}Ball[] = INCBIN_U32("graphics/interface/ball/{name}.4bpp.lz");\n')
     pokeballs.append(f'static const u32 sInterfacePal_{formated_name}Ball[] = INCBIN_U32("graphics/interface/ball/{name}.gbapal.lz");\n\n')
 

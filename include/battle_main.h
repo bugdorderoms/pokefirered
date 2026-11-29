@@ -61,7 +61,8 @@ struct MultiBattlePokemonTx
     /*0x16*/ u8 gender;
     /*0x17*/ u8 language;
     /*0x18*/ u32 personality;
-    /*0x1C*/ struct Status1 status;
+    /*0x1C*/ u8 pokeball;
+    /*0x1D*/ struct Status1 status;
 };
 
 extern const struct OamData gOamData_BattlerOpponent;

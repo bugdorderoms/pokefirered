@@ -445,14 +445,14 @@ void PlayerHandleMonCaughtEffects(u32 battlerId)
     
     switch (pokeball)
     {
-        case ITEM_HEAL_BALL:
+        case ITEM_TO_BALL(ITEM_HEAL_BALL):
             MonRestorePP(mon);
-            HealStatusConditions(mon, STATUS1_NONE, MAX_BATTLERS_COUNT);
+            HealStatusConditions(mon, STATUS1_ANY, MAX_BATTLERS_COUNT);
             
             data = GetMonData(mon, MON_DATA_MAX_HP);
             SetMonData(mon, MON_DATA_HP, &data);
             break;
-        case ITEM_FRIEND_BALL:
+        case ITEM_TO_BALL(ITEM_FRIEND_BALL):
             data = 150;
             SetMonData(mon, MON_DATA_FRIENDSHIP, &data);
             break;
