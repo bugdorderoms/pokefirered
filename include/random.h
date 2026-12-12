@@ -40,6 +40,8 @@ static inline void Shuffle(void *data, size_t n, size_t size)
     }
 }
 
+#define ShuffleArray(array) Shuffle(array, ARRAY_COUNT(array), sizeof(array[0]))
+
 /* Structured random number generator.
  * Instead of the caller converting bits from Random() to a meaningful
  * value, the caller provides metadata that is used to return the
@@ -209,6 +211,13 @@ enum RandomTag
     RNG_RAID_EGG_MOVE_CHANCE,
     RNG_RAID_EGG_MOVE_ID,
     RNG_WISHING_PIECE,
+    RNG_MINING_ITEMS_COUNT,
+    RNG_MINING_ITEM_ID,
+    RNG_MINING_ITEM_RARITY,
+    RNG_MINING_RANDOM_DIRT_TERRAIN,
+    RNG_MINING_RANDOM_ROCKS_TERRAIN,
+    RNG_MINING_STONE_ID,
+    RNG_MINING_SCREEN_SHAKE,
 };
 
 #define RandomWeighted(tag, ...) \

@@ -28,6 +28,7 @@
 #include "menu_indicators.h"
 #include "random.h"
 #include "credits.h"
+#include "mining_minigame.h"
 #include "tm_case.h"
 #include "item_menu.h"
 #include "mail_data.h"
@@ -2401,4 +2402,9 @@ void EnablePlayerBag(void)
 void DisablePlayerBag(void)
 {
     FlagClear(FLAG_SYS_BAG_ENABLED);
+}
+
+void StartMining(void)
+{
+    Mining_Init(CB2_ReturnToField);
 }

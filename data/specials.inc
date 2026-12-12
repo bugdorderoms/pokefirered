@@ -76,6 +76,7 @@ gSpecials:: @ 815FD60
 	def_special ShowVoltorbFlip
 	def_special BufferMonNickname
 	def_special ChangePokemonNickname
+	def_special StartMining
 
 	@ Party specials
 	def_special ChoosePartyMon
