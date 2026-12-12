@@ -47,7 +47,7 @@ static u8 GetScaledExpFraction(s32 oldValue, s32 receivedValue, s32 maxValue, u8
 static u8 CalcBarFilledPixels(s32 maxValue, s32 oldValue, s32 receivedValue, s32 *currValue, u8 *arg4, u8 scale);
 static s32 CalcNewBarValue(s32 maxValue, s32 currValue, s32 receivedValue, s32 *arg3, u8 arg4, u16 arg5);
 static void SafariTextIntoHealthboxObject(void *dest, u8 *windowTileData, u32 windowWidth);
-static u8 *AddTextPrinterAndCreateWindowOnHealthbox(const u8 *str, u32 fontId, u32 x, u32 y, u32 *windowId);
+static u8 *AddTextPrinterAndCreateWindowOnHealthbox(const u8 *str, u32 fontId, u32 x, u32 y, u32 whichColor, u32 *windowId);
 static void TextIntoHealthboxObject(void *dest, u8 *windowTileData, s32 windowWidth);
 static void SpriteCB_HealthboxSlideInDelayed(struct Sprite *sprite);
 static void SpriteCB_HealthboxSlideIn(struct Sprite *sprite);
@@ -731,7 +731,7 @@ static void UpdateLvlInHealthbox(u32 healthboxSpriteId, u32 lvl)
         objVram = ConvertIntToDecimalStringN(text + 2, lvl, STR_CONV_MODE_LEFT_ALIGN, 3);
         xPos = 5 * (3 - (objVram - (text + 2)));
     }
-    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, 0, xPos, 3, &windowId);
+    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, 0, xPos, 3, 0, &windowId);
     spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
     
     objVram = (void*)(OBJ_VRAM0);
@@ -755,7 +755,7 @@ static void HpTextIntoHealthboxObject(void *dest, u8 *windowTileData, u32 window
     CpuCopy32(windowTileData + 256, dest, windowWidth * TILE_SIZE_4BPP);
 }
 
-static void PrintHpOnHealthbox(u32 healthboxSpriteId, s16 currHP, s16 maxHP, u32 rightTile, u32 leftTile)
+static void PrintHpOnHealthbox(u32 healthboxSpriteId, s16 currHP, s16 maxHP, u32 rightTile, u32 leftTile, u32 whichColor)
 {
     u8 *windowTileData;
     u32 windowId, x, tilesCount;
@@ -765,7 +765,7 @@ static void PrintHpOnHealthbox(u32 healthboxSpriteId, s16 currHP, s16 maxHP, u32
     txtPtr = ConvertIntToDecimalStringN(text, currHP, STR_CONV_MODE_RIGHT_ALIGN, 4);
     *txtPtr++ = CHAR_SLASH;
     txtPtr = ConvertIntToDecimalStringN(txtPtr, maxHP, STR_CONV_MODE_LEFT_ALIGN, 4);
-    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(txtPtr - 6, 0, 0, 5, &windowId);
+    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(txtPtr - 6, 0, 0, 5, whichColor, &windowId);
     HpTextIntoHealthboxObject(objVram + rightTile, windowTileData, 4);
     RemoveWindow(windowId);
     
@@ -776,7 +776,7 @@ static void PrintHpOnHealthbox(u32 healthboxSpriteId, s16 currHP, s16 maxHP, u32
     else
         x = 6, tilesCount = 2, leftTile += 0x20;
     
-    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, 0, x, 5, &windowId);
+    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, 0, x, 5, whichColor, &windowId);
     HpTextIntoHealthboxObject(objVram + leftTile, windowTileData, tilesCount);
     RemoveWindow(windowId);
 }
@@ -786,9 +786,24 @@ void UpdateHpTextInHealthbox(u32 healthboxSpriteId, s16 currHP, s16 maxHP)
     u32 battlerId = gSprites[healthboxSpriteId].hMain_Battler;
     
     if (GetBattlerSide(battlerId) == B_SIDE_PLAYER && !IsDoubleBattleForBattler(battlerId))
-        PrintHpOnHealthbox(healthboxSpriteId, currHP, maxHP, 0xB00, 0x3A0);
+        PrintHpOnHealthbox(healthboxSpriteId, currHP, maxHP, 0xB00, 0x3A0, 0);
     else
         UpdateHpTextInHealthboxInDoubles(healthboxSpriteId, currHP, maxHP);
+}
+
+static u32 GetHpTextColorIndexForDoubles(s16 currHP, s16 maxHP)
+{
+    switch (GetHPBarLevel(currHP, maxHP))
+    {
+        case HP_BAR_FULL:
+        case HP_BAR_GREEN:
+            return 1;
+        case HP_BAR_YELLOW:
+            return 2;
+        case HP_BAR_RED:
+            return 3;
+    }
+    return 0;
 }
 
 static void UpdateHpTextInHealthboxInDoubles(u32 healthboxSpriteId, s16 currHP, s16 maxHP)
@@ -801,7 +816,7 @@ static void UpdateHpTextInHealthboxInDoubles(u32 healthboxSpriteId, s16 currHP, 
         
         gSprites[barSpriteId].oam.paletteNum = gSprites[healthboxSpriteId].oam.paletteNum;
         
-        PrintHpOnHealthbox(barSpriteId, currHP, maxHP, 0x80, 0x20);
+        PrintHpOnHealthbox(barSpriteId, currHP, maxHP, 0x80, 0x20, GetHpTextColorIndexForDoubles(currHP, maxHP));
         CpuCopy32(GetHealthboxElementGfxPtr(HEALTHBOX_GFX_116), (void *)(OBJ_VRAM0 + 0x680) + (gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP), 0x20);
         CpuFill32(0, (void*)((OBJ_VRAM0) + (gSprites[barSpriteId].oam.tileNum * TILE_SIZE_4BPP)), 0x40);
     }
@@ -1413,7 +1428,7 @@ static u32 GetStatusIconForBattlerId(u32 statusElementId, u32 battlerId)
 static void UpdateSafariBallsTextOnHealthbox(u32 healthboxSpriteId)
 {
     u32 windowId, spriteTileNum;
-    u8 *windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(COMPOUND_STRING("{HIGHLIGHT 2}Safari Balls"), 0, 0, 3, &windowId);
+    u8 *windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(COMPOUND_STRING("{HIGHLIGHT 2}Safari Balls"), 0, 0, 3, 0, &windowId);
 
     spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
     TextIntoHealthboxObject((void*)(OBJ_VRAM0 + 0x40) + spriteTileNum, windowTileData, 6);
@@ -1430,7 +1445,7 @@ static void UpdateLeftNoOfBallsTextOnHealthbox(u32 healthboxSpriteId)
 
     ConvertIntToDecimalStringN(txtPtr, gNumSafariBalls, STR_CONV_MODE_LEFT_ALIGN, 2);
 
-    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, 0, GetStringRightAlignXOffset(0, text, 0x2F), 3, &windowId);
+    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(text, 0, GetStringRightAlignXOffset(0, text, 0x2F), 3, 0, &windowId);
     spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
     SafariTextIntoHealthboxObject((void*)(OBJ_VRAM0 + 0x2C0) + spriteTileNum, windowTileData, 2);
     SafariTextIntoHealthboxObject((void*)(OBJ_VRAM0 + 0xA00) + spriteTileNum, windowTileData + 0x40, 4);
@@ -1468,7 +1483,7 @@ static void UpdateNickInHealthbox(u32 healthboxSpriteId, struct Pokemon *mon)
     }
     *ptr++ = EOS;
     
-    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(gDisplayedStringBattle, GetFontIdToFit(gDisplayedStringBattle, 0, 0, 55), 0, 3, &windowId);
+    windowTileData = AddTextPrinterAndCreateWindowOnHealthbox(gDisplayedStringBattle, GetFontIdToFit(gDisplayedStringBattle, 0, 0, 55), 0, 3, 0, &windowId);
     spriteTileNum = gSprites[healthboxSpriteId].oam.tileNum * TILE_SIZE_4BPP;
 
     if (GetBattlerSide(gSprites[healthboxSpriteId].hMain_Battler) == B_SIDE_PLAYER)
@@ -1846,13 +1861,19 @@ static const struct WindowTemplate sHealthboxWindowTemplate = {
     .baseBlock = 0x000
 };
 
-static u8* AddTextPrinterAndCreateWindowOnHealthbox(const u8 *str, u32 fontId, u32 x, u32 y, u32 *windowId)
+static u8* AddTextPrinterAndCreateWindowOnHealthbox(const u8 *str, u32 fontId, u32 x, u32 y, u32 whichColor, u32 *windowId)
 {
-    u8 color[3] = {2, 1, 3};
+    u8 colors[][3] =
+    {
+        {2, 1, 3},
+        {2, 13, 3},
+        {2, 9, 3},
+        {2, 14, 3}
+    };
     
     *windowId = AddWindow(&sHealthboxWindowTemplate);
-    FillWindowPixelBuffer(*windowId, PIXEL_FILL(color[0]));
-    AddTextPrinterParameterized4(*windowId, fontId, x, y, 0, 0, color, -1, str);
+    FillWindowPixelBuffer(*windowId, PIXEL_FILL(colors[whichColor][0]));
+    AddTextPrinterParameterized4(*windowId, fontId, x, y, 0, 0, colors[whichColor], -1, str);
 
     return (u8*)(GetWindowAttribute(*windowId, WINDOW_TILE_DATA));
 }
