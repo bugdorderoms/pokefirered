@@ -449,7 +449,8 @@
     .iconPaletteIndex = 1,                                \
     .natDexNum = NATIONAL_DEX_UNFEZANT,                   \
     .cryId = CRY_ID_UNFEZANT,                             \
-    .formChangeTable = sUnfezantFormChangeTable
+    .formChangeTable = sUnfezantFormChangeTable,          \
+    .levelUpLearnset = sUnfezantLevelUpLearnset
 
 #define BASCULIN_MISC_INFO(ability1, desc)         \
     .name = _("Basculin"),                         \
@@ -505,7 +506,8 @@
     .shadowSize = SHADOW_SIZE_S,                                    \
     .backPic = sMonBackPic_Deerling,                                \
     .backPicSize = MON_COORDS_SIZE(41, 49),                         \
-    .backPicYOffset = 9
+    .backPicYOffset = 9,                                            \
+    .levelUpLearnset = sDeerlingLevelUpLearnset
 
 #define SAWSBUCK_MISC_INFO(desc)                            \
     .name = _("Sawsbuck"),                                  \
@@ -529,7 +531,8 @@
     .iconPaletteIndex = 1,                                  \
     .natDexNum = NATIONAL_DEX_SAWSBUCK,                     \
     .cryId = CRY_ID_SAWSBUCK,                               \
-    .formChangeTable = sSawsbuckFormChangeTable
+    .formChangeTable = sSawsbuckFormChangeTable,            \
+    .levelUpLearnset = sSawsbuckLevelUpLearnset
 
 #define FRILLISH_MISC_INFO(desc)                                                                          \
     .name = _("Frillish"),                                                                                \
@@ -555,7 +558,8 @@
     .evolutions = EVOLUTION(REQ_LEVEL(40), REQ_GENDER(MON_MALE), EVO_TARGET(SPECIES_JELLICENT),           \
                             REQ_LEVEL(40), REQ_GENDER(MON_FEMALE), EVO_TARGET(SPECIES_JELLICENT_FEMALE)), \
     .formChangeTable = sFrillishFormChangeTable,                                                          \
-    .sosCallRate = 9
+    .sosCallRate = 9,                                                                                     \
+    .levelUpLearnset = sFrillishLevelUpLearnset
 
 #define JELLICENT_MISC_INFO(desc)                             \
     .name = _("Jellicent"),                                   \
@@ -578,7 +582,8 @@
     .natDexNum = NATIONAL_DEX_JELLICENT,                      \
     .cryId = CRY_ID_JELLICENT,                                \
     .formChangeTable = sJellicentFormChangeTable,             \
-    .sosCallRate = 6
+    .sosCallRate = 6,                                         \
+    .levelUpLearnset = sJellicentLevelUpLearnset
 
 #define KELDEO_MISC_INFO(desc)                 \
     .name = _("Keldeo"),                       \
@@ -603,7 +608,8 @@
     .iconPaletteIndex = 0,                     \
     .natDexNum = NATIONAL_DEX_KELDEO,          \
     .cryId = CRY_ID_KELDEO,                    \
-    .formChangeTable = sKeldeoFormChangeTable
+    .formChangeTable = sKeldeoFormChangeTable, \
+    .levelUpLearnset = sKeldeoLevelUpLearnset
 
 #define MELOETTA_MISC_INFO(type2)                                               \
     .name = _("Meloetta"),                                                      \
@@ -628,7 +634,8 @@
     .itemRare = ITEM_STAR_PIECE,                                                \
     .flags = SPECIES_FLAG_MYTHICAL,                                             \
     .natDexNum = NATIONAL_DEX_MELOETTA,                                         \
-    .cryId = CRY_ID_MELOETTA
+    .cryId = CRY_ID_MELOETTA,                                                   \
+    .levelUpLearnset = sMeloettaLevelUpLearnset
 
 #define GENESECT_MISC_INFO                                                      \
     .name = _("Genesect"),                                                      \
@@ -667,7 +674,8 @@
     .shadowSize = SHADOW_SIZE_M,                                                \
     .backPic = sMonBackPic_Genesect,                                            \
     .backPicSize = MON_COORDS_SIZE(64, 46),                                     \
-    .backPicYOffset = 8
+    .backPicYOffset = 8,                                                        \
+    .levelUpLearnset = sGenesectLevelUpLearnset
 
 #define GRENINJA_MISC_INFO                                                     \
     .name = _("Greninja"),                                                     \
@@ -21769,6 +21777,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_VictiniNormal,
         .shinyPalette = sMonPalette_VictiniShiny,
+        .levelUpLearnset = sVictiniLevelUpLearnset,
     },
 
     [SPECIES_SNIVY] =
@@ -21809,6 +21818,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 11,
         .palette = sMonPalette_SnivyNormal,
         .shinyPalette = sMonPalette_SnivyShiny,
+        .levelUpLearnset = sSnivyLevelUpLearnset,
     },
 
     [SPECIES_SERVINE] =
@@ -21849,6 +21859,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 5,
         .palette = sMonPalette_ServineNormal,
         .shinyPalette = sMonPalette_ServineShiny,
+        .levelUpLearnset = sServineLevelUpLearnset,
     },
 
     [SPECIES_SERPERIOR] =
@@ -21887,6 +21898,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 1,
         .palette = sMonPalette_SerperiorNormal,
         .shinyPalette = sMonPalette_SerperiorShiny,
+        .levelUpLearnset = sSerperiorLevelUpLearnset,
     },
 
     [SPECIES_TEPIG] =
@@ -21927,6 +21939,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_TepigNormal,
         .shinyPalette = sMonPalette_TepigShiny,
+        .levelUpLearnset = sTepigLevelUpLearnset,
     },
 
     [SPECIES_PIGNITE] =
@@ -21967,6 +21980,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_PigniteNormal,
         .shinyPalette = sMonPalette_PigniteShiny,
+        .levelUpLearnset = sPigniteLevelUpLearnset,
     },
     
     [SPECIES_EMBOAR] =
@@ -22006,6 +22020,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 6,
         .palette = sMonPalette_EmboarNormal,
         .shinyPalette = sMonPalette_EmboarShiny,
+        .levelUpLearnset = sEmboarLevelUpLearnset,
     },
 
     [SPECIES_OSHAWOTT] =
@@ -22046,6 +22061,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_OshawottNormal,
         .shinyPalette = sMonPalette_OshawottShiny,
+        .levelUpLearnset = sOshawottLevelUpLearnset,
     },
 
     [SPECIES_DEWOTT] =
@@ -22086,6 +22102,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 5,
         .palette = sMonPalette_DewottNormal,
         .shinyPalette = sMonPalette_DewottShiny,
+        .levelUpLearnset = sDewottLevelUpLearnset,
     },
 
     [SPECIES_SAMUROTT] =
@@ -22126,6 +22143,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_SamurottNormal,
         .shinyPalette = sMonPalette_SamurottShiny,
+        .levelUpLearnset = sSamurottLevelUpLearnset,
     },
     
     [SPECIES_PATRAT] =
@@ -22166,6 +22184,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_PatratNormal,
         .shinyPalette = sMonPalette_PatratShiny,
+        .levelUpLearnset = sPatratLevelUpLearnset,
     },
 
     [SPECIES_WATCHOG] =
@@ -22205,6 +22224,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 2,
         .palette = sMonPalette_WatchogNormal,
         .shinyPalette = sMonPalette_WatchogShiny,
+        .levelUpLearnset = sWatchogLevelUpLearnset,
     },
 
     [SPECIES_LILLIPUP] =
@@ -22246,6 +22266,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_LillipupNormal,
         .shinyPalette = sMonPalette_LillipupShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sLillipupLevelUpLearnset,
     },
 
     [SPECIES_HERDIER] =
@@ -22287,6 +22308,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_HerdierNormal,
         .shinyPalette = sMonPalette_HerdierShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sHerdierLevelUpLearnset,
     },
 
     [SPECIES_STOUTLAND] =
@@ -22326,6 +22348,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 2,
         .palette = sMonPalette_StoutlandNormal,
         .shinyPalette = sMonPalette_StoutlandShiny,
+        .levelUpLearnset = sStoutlandLevelUpLearnset,
     },
 
     [SPECIES_PURRLOIN] =
@@ -22366,6 +22389,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_PurrloinNormal,
         .shinyPalette = sMonPalette_PurrloinShiny,
+        .levelUpLearnset = sPurrloinLevelUpLearnset,
     },
 
     [SPECIES_LIEPARD] =
@@ -22405,6 +22429,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_LiepardNormal,
         .shinyPalette = sMonPalette_LiepardShiny,
+        .levelUpLearnset = sLiepardLevelUpLearnset,
     },
 
     [SPECIES_PANSAGE] =
@@ -22445,6 +22470,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_PansageNormal,
         .shinyPalette = sMonPalette_PansageShiny,
+        .levelUpLearnset = sPansageLevelUpLearnset,
     },
 
     [SPECIES_SIMISAGE] =
@@ -22484,6 +22510,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 6,
         .palette = sMonPalette_SimisageNormal,
         .shinyPalette = sMonPalette_SimisageShiny,
+        .levelUpLearnset = sSimisageLevelUpLearnset,
     },
 
     [SPECIES_PANSEAR] =
@@ -22524,6 +22551,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 10,
         .palette = sMonPalette_PansearNormal,
         .shinyPalette = sMonPalette_PansearShiny,
+        .levelUpLearnset = sPansearLevelUpLearnset,
     },
 
     [SPECIES_SIMISEAR] =
@@ -22563,6 +22591,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_SimisearNormal,
         .shinyPalette = sMonPalette_SimisearShiny,
+        .levelUpLearnset = sSimisearLevelUpLearnset,
     },
 
     [SPECIES_PANPOUR] =
@@ -22603,6 +22632,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_PanpourNormal,
         .shinyPalette = sMonPalette_PanpourShiny,
+        .levelUpLearnset = sPanpourLevelUpLearnset,
     },
 
     [SPECIES_SIMIPOUR] =
@@ -22642,6 +22672,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 5,
         .palette = sMonPalette_SimipourNormal,
         .shinyPalette = sMonPalette_SimipourShiny,
+        .levelUpLearnset = sSimipourLevelUpLearnset,
     },
 
     [SPECIES_MUNNA] =
@@ -22683,6 +22714,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 16,
         .palette = sMonPalette_MunnaNormal,
         .shinyPalette = sMonPalette_MunnaShiny,
+        .levelUpLearnset = sMunnaLevelUpLearnset,
     },
 
     [SPECIES_MUSHARNA] =
@@ -22722,6 +22754,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_MusharnaNormal,
         .shinyPalette = sMonPalette_MusharnaShiny,
+        .levelUpLearnset = sMusharnaLevelUpLearnset,
     },
 
     [SPECIES_PIDOVE] =
@@ -22762,6 +22795,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_PidoveNormal,
         .shinyPalette = sMonPalette_PidoveShiny,
+        .levelUpLearnset = sPidoveLevelUpLearnset,
     },
 
     [SPECIES_TRANQUILL] =
@@ -22803,6 +22837,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_TranquillNormal,
         .shinyPalette = sMonPalette_TranquillShiny,
+        .levelUpLearnset = sTranquillLevelUpLearnset,
     },
 
     [SPECIES_UNFEZANT] =
@@ -22862,6 +22897,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_BlitzleNormal,
         .shinyPalette = sMonPalette_BlitzleShiny,
+        .levelUpLearnset = sBlitzleLevelUpLearnset,
     },
 
     [SPECIES_ZEBSTRIKA] =
@@ -22901,6 +22937,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_ZebstrikaNormal,
         .shinyPalette = sMonPalette_ZebstrikaShiny,
+        .levelUpLearnset = sZebstrikaLevelUpLearnset,
     },
 
     [SPECIES_ROGGENROLA] =
@@ -22944,6 +22981,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_RoggenrolaNormal,
         .shinyPalette = sMonPalette_RoggenrolaShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sRoggenrolaLevelUpLearnset,
     },
 
     [SPECIES_BOLDORE] =
@@ -22988,6 +23026,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_BoldoreNormal,
         .shinyPalette = sMonPalette_BoldoreShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sBoldoreLevelUpLearnset,
     },
 
     [SPECIES_GIGALITH] =
@@ -23029,6 +23068,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 2,
         .palette = sMonPalette_GigalithNormal,
         .shinyPalette = sMonPalette_GigalithShiny,
+        .levelUpLearnset = sGigalithLevelUpLearnset,
     },
 
     [SPECIES_WOOBAT] =
@@ -23069,6 +23109,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 16,
         .palette = sMonPalette_WoobatNormal,
         .shinyPalette = sMonPalette_WoobatShiny,
+        .levelUpLearnset = sWoobatLevelUpLearnset,
     },
 
     [SPECIES_SWOOBAT] =
@@ -23109,6 +23150,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_SwoobatNormal,
         .shinyPalette = sMonPalette_SwoobatShiny,
+        .levelUpLearnset = sSwoobatLevelUpLearnset,
     },
 
     [SPECIES_DRILBUR] =
@@ -23149,6 +23191,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_DrilburNormal,
         .shinyPalette = sMonPalette_DrilburShiny,
+        .levelUpLearnset = sDrilburLevelUpLearnset,
     },
 
     [SPECIES_EXCADRILL] =
@@ -23188,6 +23231,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 11,
         .palette = sMonPalette_ExcadrillNormal,
         .shinyPalette = sMonPalette_ExcadrillShiny,
+        .levelUpLearnset = sExcadrillLevelUpLearnset,
     },
 
     [SPECIES_AUDINO] =
@@ -23230,6 +23274,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_AudinoNormal,
         .shinyPalette = sMonPalette_AudinoShiny,
+        .levelUpLearnset = sAudinoLevelUpLearnset,
     },
 
     [SPECIES_TIMBURR] =
@@ -23270,6 +23315,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 15,
         .palette = sMonPalette_TimburrNormal,
         .shinyPalette = sMonPalette_TimburrShiny,
+        .levelUpLearnset = sTimburrLevelUpLearnset,
     },
 
     [SPECIES_GURDURR] =
@@ -23310,6 +23356,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_GurdurrNormal,
         .shinyPalette = sMonPalette_GurdurrShiny,
+        .levelUpLearnset = sGurdurrLevelUpLearnset,
     },
 
     [SPECIES_CONKELDURR] =
@@ -23349,6 +23396,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_ConkeldurrNormal,
         .shinyPalette = sMonPalette_ConkeldurrShiny,
+        .levelUpLearnset = sConkeldurrLevelUpLearnset,
     },
 
     [SPECIES_TYMPOLE] =
@@ -23389,6 +23437,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 17,
         .palette = sMonPalette_TympoleNormal,
         .shinyPalette = sMonPalette_TympoleShiny,
+        .levelUpLearnset = sTympoleLevelUpLearnset,
     },
 
     [SPECIES_PALPITOAD] =
@@ -23429,6 +23478,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_PalpitoadNormal,
         .shinyPalette = sMonPalette_PalpitoadShiny,
+        .levelUpLearnset = sPalpitoadLevelUpLearnset,
     },
 
     [SPECIES_SEISMITOAD] =
@@ -23468,6 +23518,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_SeismitoadNormal,
         .shinyPalette = sMonPalette_SeismitoadShiny,
+        .levelUpLearnset = sSeismitoadLevelUpLearnset,
     },
 
     [SPECIES_THROH] =
@@ -23508,6 +23559,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 11,
         .palette = sMonPalette_ThrohNormal,
         .shinyPalette = sMonPalette_ThrohShiny,
+        .levelUpLearnset = sThrohLevelUpLearnset,
     },
 
     [SPECIES_SAWK] =
@@ -23548,6 +23600,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_SawkNormal,
         .shinyPalette = sMonPalette_SawkShiny,
+        .levelUpLearnset = sSawkLevelUpLearnset,
     },
 
     [SPECIES_SEWADDLE] =
@@ -23589,6 +23642,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_SewaddleNormal,
         .shinyPalette = sMonPalette_SewaddleShiny,
+        .levelUpLearnset = sSewaddleLevelUpLearnset,
     },
 
     [SPECIES_SWADLOON] =
@@ -23629,6 +23683,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 10,
         .palette = sMonPalette_SwadloonNormal,
         .shinyPalette = sMonPalette_SwadloonShiny,
+        .levelUpLearnset = sSwadloonLevelUpLearnset,
     },
 
     [SPECIES_LEAVANNY] =
@@ -23669,6 +23724,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_LeavannyNormal,
         .shinyPalette = sMonPalette_LeavannyShiny,
+        .levelUpLearnset = sLeavannyLevelUpLearnset,
     },
 
     [SPECIES_VENIPEDE] =
@@ -23710,6 +23766,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_VenipedeNormal,
         .shinyPalette = sMonPalette_VenipedeShiny,
+        .levelUpLearnset = sVenipedeLevelUpLearnset,
     },
 
     [SPECIES_WHIRLIPEDE] =
@@ -23750,6 +23807,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 15,
         .palette = sMonPalette_WhirlipedeNormal,
         .shinyPalette = sMonPalette_WhirlipedeShiny,
+        .levelUpLearnset = sWhirlipedeLevelUpLearnset,
     },
 
     [SPECIES_SCOLIPEDE] =
@@ -23790,6 +23848,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 4,
         .palette = sMonPalette_ScolipedeNormal,
         .shinyPalette = sMonPalette_ScolipedeShiny,
+        .levelUpLearnset = sScolipedeLevelUpLearnset,
     },
 
     [SPECIES_COTTONEE] =
@@ -23832,6 +23891,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_CottoneeNormal,
         .shinyPalette = sMonPalette_CottoneeShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sCottoneeLevelUpLearnset,
     },
 
     [SPECIES_WHIMSICOTT] =
@@ -23872,6 +23932,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_WhimsicottNormal,
         .shinyPalette = sMonPalette_WhimsicottShiny,
+        .levelUpLearnset = sWhimsicottLevelUpLearnset,
     },
 
     [SPECIES_PETILIL] =
@@ -23914,6 +23975,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_PetililNormal,
         .shinyPalette = sMonPalette_PetililShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sPetililLevelUpLearnset,
     },
 
     [SPECIES_LILLIGANT] =
@@ -23955,6 +24017,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_LilligantNormal,
         .shinyPalette = sMonPalette_LilligantShiny,
+        .levelUpLearnset = sLilligantLevelUpLearnset,
     },
 
     [SPECIES_BASCULIN] =
@@ -23977,6 +24040,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_BasculinNormal,
         .shinyPalette = sMonPalette_BasculinShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sBasculinLevelUpLearnset,
     },
 
     [SPECIES_SANDILE] =
@@ -24019,6 +24083,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_SandileNormal,
         .shinyPalette = sMonPalette_SandileShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sSandileLevelUpLearnset,
     },
 
     [SPECIES_KROKOROK] =
@@ -24062,6 +24127,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .shinyPalette = sMonPalette_KrokorokShiny,
         .sosCallRate = 6,
         .sosCallAllies = SOS_ALLIES(SPECIES_KROKOROK, SPECIES_GOLETT, SPECIES_BALTOY),
+        .levelUpLearnset = sKrokorokLevelUpLearnset,
     },
 
     [SPECIES_KROOKODILE] =
@@ -24102,6 +24168,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 6,
         .palette = sMonPalette_KrookodileNormal,
         .shinyPalette = sMonPalette_KrookodileShiny,
+        .levelUpLearnset = sKrookodileLevelUpLearnset,
     },
 
     [SPECIES_DARUMAKA] =
@@ -24143,6 +24210,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_DarumakaNormal,
         .shinyPalette = sMonPalette_DarumakaShiny,
+        .levelUpLearnset = sDarumakaLevelUpLearnset,
     },
 
     [SPECIES_DARMANITAN] =
@@ -24183,6 +24251,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 2,
         .palette = sMonPalette_DarmanitanNormal,
         .shinyPalette = sMonPalette_DarmanitanShiny,
+        .levelUpLearnset = sDarmanitanLevelUpLearnset,
     },
 
     [SPECIES_MARACTUS] =
@@ -24223,6 +24292,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 2,
         .palette = sMonPalette_MaractusNormal,
         .shinyPalette = sMonPalette_MaractusShiny,
+        .levelUpLearnset = sMaractusLevelUpLearnset,
     },
 
     [SPECIES_DWEBBLE] =
@@ -24264,6 +24334,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 17,
         .palette = sMonPalette_DwebbleNormal,
         .shinyPalette = sMonPalette_DwebbleShiny,
+        .levelUpLearnset = sDwebbleLevelUpLearnset,
     },
 
     [SPECIES_CRUSTLE] =
@@ -24304,6 +24375,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_CrustleNormal,
         .shinyPalette = sMonPalette_CrustleShiny,
+        .levelUpLearnset = sCrustleLevelUpLearnset,
     },
 
     [SPECIES_SCRAGGY] =
@@ -24347,6 +24419,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .shinyPalette = sMonPalette_ScraggyShiny,
         .sosCallRate = 9,
         .sosCallAllies = SOS_ALLIES(SPECIES_SCRAGGY, SPECIES_FEAROW),
+        .levelUpLearnset = sScraggyLevelUpLearnset,
     },
 
     [SPECIES_SCRAFTY] =
@@ -24389,6 +24462,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_ScraftyNormal,
         .shinyPalette = sMonPalette_ScraftyShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sScraftyLevelUpLearnset,
     },
 
     [SPECIES_SIGILYPH] =
@@ -24427,6 +24501,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_SigilyphNormal,
         .shinyPalette = sMonPalette_SigilyphShiny,
+        .levelUpLearnset = sSigilyphLevelUpLearnset,
     },
 
     [SPECIES_YAMASK] =
@@ -24469,6 +24544,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_YamaskNormal,
         .shinyPalette = sMonPalette_YamaskShiny,
+        .levelUpLearnset = sYamaskLevelUpLearnset,
     },
 
     [SPECIES_COFAGRIGUS] =
@@ -24508,6 +24584,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 6,
         .palette = sMonPalette_CofagrigusNormal,
         .shinyPalette = sMonPalette_CofagrigusShiny,
+        .levelUpLearnset = sCofagrigusLevelUpLearnset,
     },
 
     [SPECIES_TIRTOUGA] =
@@ -24547,6 +24624,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 16,
         .palette = sMonPalette_TirtougaNormal,
         .shinyPalette = sMonPalette_TirtougaShiny,
+        .levelUpLearnset = sTirtougaLevelUpLearnset,
     },
 
     [SPECIES_CARRACOSTA] =
@@ -24586,6 +24664,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_CarracostaNormal,
         .shinyPalette = sMonPalette_CarracostaShiny,
+        .levelUpLearnset = sCarracostaLevelUpLearnset,
     },
 
     [SPECIES_ARCHEN] =
@@ -24626,6 +24705,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 16,
         .palette = sMonPalette_ArchenNormal,
         .shinyPalette = sMonPalette_ArchenShiny,
+        .levelUpLearnset = sArchenLevelUpLearnset,
     },
 
     [SPECIES_ARCHEOPS] =
@@ -24665,6 +24745,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_ArcheopsNormal,
         .shinyPalette = sMonPalette_ArcheopsShiny,
+        .levelUpLearnset = sArcheopsLevelUpLearnset,
     },
 
     [SPECIES_TRUBBISH] =
@@ -24708,6 +24789,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .shinyPalette = sMonPalette_TrubbishShiny,
         .sosCallRate = 9,
         .sosCallAllies = SOS_ALLIES(SPECIES_TRUBBISH, SPECIES_GARBODOR),
+        .levelUpLearnset = sTrubbishLevelUpLearnset,
     },
 
     [SPECIES_GARBODOR] =
@@ -24751,6 +24833,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_GarbodorNormal,
         .shinyPalette = sMonPalette_GarbodorShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sGarbodorLevelUpLearnset,
     },
     
     [SPECIES_ZORUA] =
@@ -24793,6 +24876,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_ZoruaNormal,
         .shinyPalette = sMonPalette_ZoruaShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sZoruaLevelUpLearnset,
     },
 
     [SPECIES_ZOROARK] =
@@ -24834,6 +24918,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_ZoroarkNormal,
         .shinyPalette = sMonPalette_ZoroarkShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sZoroarkLevelUpLearnset,
     },
 
     [SPECIES_MINCCINO] =
@@ -24875,6 +24960,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_MinccinoNormal,
         .shinyPalette = sMonPalette_MinccinoShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sMinccinoLevelUpLearnset,
     },
     
     [SPECIES_CINCCINO] =
@@ -24914,6 +25000,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_CinccinoNormal,
         .shinyPalette = sMonPalette_CinccinoShiny,
+        .levelUpLearnset = sCinccinoLevelUpLearnset,
     },
 
     [SPECIES_GOTHITA] =
@@ -24954,6 +25041,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 10,
         .palette = sMonPalette_GothitaNormal,
         .shinyPalette = sMonPalette_GothitaShiny,
+        .levelUpLearnset = sGothitaLevelUpLearnset,
     },
 
     [SPECIES_GOTHORITA] =
@@ -24994,6 +25082,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_GothoritaNormal,
         .shinyPalette = sMonPalette_GothoritaShiny,
+        .levelUpLearnset = sGothoritaLevelUpLearnset,
     },
 
     [SPECIES_GOTHITELLE] =
@@ -25033,6 +25122,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_GothitelleNormal,
         .shinyPalette = sMonPalette_GothitelleShiny,
+        .levelUpLearnset = sGothitelleLevelUpLearnset,
     },
     
     [SPECIES_SOLOSIS] =
@@ -25073,6 +25163,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 19,
         .palette = sMonPalette_SolosisNormal,
         .shinyPalette = sMonPalette_SolosisShiny,
+        .levelUpLearnset = sSolosisLevelUpLearnset,
     },
 
     [SPECIES_DUOSION] =
@@ -25113,6 +25204,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_DuosionNormal,
         .shinyPalette = sMonPalette_DuosionShiny,
+        .levelUpLearnset = sDuosionLevelUpLearnset,
     },
 
     [SPECIES_REUNICLUS] =
@@ -25152,6 +25244,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_ReuniclusNormal,
         .shinyPalette = sMonPalette_ReuniclusShiny,
+        .levelUpLearnset = sReuniclusLevelUpLearnset,
     },
 
     [SPECIES_DUCKLETT] =
@@ -25192,6 +25285,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 10,
         .palette = sMonPalette_DucklettNormal,
         .shinyPalette = sMonPalette_DucklettShiny,
+        .levelUpLearnset = sDucklettLevelUpLearnset,
     },
 
     [SPECIES_SWANNA] =
@@ -25231,6 +25325,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 1,
         .palette = sMonPalette_SwannaNormal,
         .shinyPalette = sMonPalette_SwannaShiny,
+        .levelUpLearnset = sSwannaLevelUpLearnset,
     },
 
     [SPECIES_VANILLITE] =
@@ -25272,6 +25367,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_VanilliteNormal,
         .shinyPalette = sMonPalette_VanilliteShiny,
+        .levelUpLearnset = sVanilliteLevelUpLearnset,
     },
 
     [SPECIES_VANILLISH] =
@@ -25312,6 +25408,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 4,
         .palette = sMonPalette_VanillishNormal,
         .shinyPalette = sMonPalette_VanillishShiny,
+        .levelUpLearnset = sVanillishLevelUpLearnset,
     },
 
     [SPECIES_VANILLUXE] =
@@ -25351,6 +25448,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 6,
         .palette = sMonPalette_VanilluxeNormal,
         .shinyPalette = sMonPalette_VanilluxeShiny,
+        .levelUpLearnset = sVanilluxeLevelUpLearnset,
     },
 
     [SPECIES_DEERLING] =
@@ -25422,6 +25520,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_EmolgaNormal,
         .shinyPalette = sMonPalette_EmolgaShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sEmolgaLevelUpLearnset,
     },
 
     [SPECIES_KARRABLAST] =
@@ -25462,6 +25561,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_KarrablastNormal,
         .shinyPalette = sMonPalette_KarrablastShiny,
+        .levelUpLearnset = sKarrablastLevelUpLearnset,
     },
 
     [SPECIES_ESCAVALIER] =
@@ -25501,6 +25601,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_EscavalierNormal,
         .shinyPalette = sMonPalette_EscavalierShiny,
+        .levelUpLearnset = sEscavalierLevelUpLearnset,
     },
 
     [SPECIES_FOONGUS] =
@@ -25542,6 +25643,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_FoongusNormal,
         .shinyPalette = sMonPalette_FoongusShiny,
+        .levelUpLearnset = sFoongusLevelUpLearnset,
     },
 
     [SPECIES_AMOONGUSS] =
@@ -25580,6 +25682,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_AmoongussNormal,
         .shinyPalette = sMonPalette_AmoongussShiny,
+        .levelUpLearnset = sAmoongussLevelUpLearnset,
     },
 
     [SPECIES_FRILLISH] =
@@ -25658,6 +25761,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_AlomomolaNormal,
         .shinyPalette = sMonPalette_AlomomolaShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sAlomomolaLevelUpLearnset,
     },
 
     [SPECIES_JOLTIK] =
@@ -25698,6 +25802,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 19,
         .palette = sMonPalette_JoltikNormal,
         .shinyPalette = sMonPalette_JoltikShiny,
+        .levelUpLearnset = sJoltikLevelUpLearnset,
     },
 
     [SPECIES_GALVANTULA] =
@@ -25737,6 +25842,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 18,
         .palette = sMonPalette_GalvantulaNormal,
         .shinyPalette = sMonPalette_GalvantulaShiny,
+        .levelUpLearnset = sGalvantulaLevelUpLearnset,
     },
 
     [SPECIES_FERROSEED] =
@@ -25777,6 +25883,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 15,
         .palette = sMonPalette_FerroseedNormal,
         .shinyPalette = sMonPalette_FerroseedShiny,
+        .levelUpLearnset = sFerroseedLevelUpLearnset,
     },
 
     [SPECIES_FERROTHORN] =
@@ -25817,6 +25924,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_FerrothornNormal,
         .shinyPalette = sMonPalette_FerrothornShiny,
+        .levelUpLearnset = sFerrothornLevelUpLearnset,
     },
 
     [SPECIES_KLINK] =
@@ -25857,6 +25965,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 17,
         .palette = sMonPalette_KlinkNormal,
         .shinyPalette = sMonPalette_KlinkShiny,
+        .levelUpLearnset = sKlinkLevelUpLearnset,
     },
 
     [SPECIES_KLANG] =
@@ -25897,6 +26006,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_KlangNormal,
         .shinyPalette = sMonPalette_KlangShiny,
+        .levelUpLearnset = sKlangLevelUpLearnset,
     },
 
     [SPECIES_KLINKLANG] =
@@ -25936,6 +26046,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_KlinklangNormal,
         .shinyPalette = sMonPalette_KlinklangShiny,
+        .levelUpLearnset = sKlinklangLevelUpLearnset,
     },
 
     [SPECIES_TYNAMO] =
@@ -25976,6 +26087,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 21,
         .palette = sMonPalette_TynamoNormal,
         .shinyPalette = sMonPalette_TynamoShiny,
+        .levelUpLearnset = sTynamoLevelUpLearnset,
     },
 
     [SPECIES_EELEKTRIK] =
@@ -26015,6 +26127,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 4,
         .palette = sMonPalette_EelektrikNormal,
         .shinyPalette = sMonPalette_EelektrikShiny,
+        .levelUpLearnset = sEelektrikLevelUpLearnset,
     },
 
     [SPECIES_EELEKTROSS] =
@@ -26053,6 +26166,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_EelektrossNormal,
         .shinyPalette = sMonPalette_EelektrossShiny,
+        .levelUpLearnset = sEelektrossLevelUpLearnset,
     },
 
     [SPECIES_ELGYEM] =
@@ -26095,6 +26209,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_ElgyemNormal,
         .shinyPalette = sMonPalette_ElgyemShiny,
         .sosCallRate = 15,
+        .levelUpLearnset = sElgyemLevelUpLearnset,
     },
 
     [SPECIES_BEHEEYEM] =
@@ -26136,6 +26251,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_BeheeyemNormal,
         .shinyPalette = sMonPalette_BeheeyemShiny,
         .sosCallRate = 15,
+        .levelUpLearnset = sBeheeyemLevelUpLearnset,
     },
 
     [SPECIES_LITWICK] =
@@ -26175,6 +26291,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_LitwickNormal,
         .shinyPalette = sMonPalette_LitwickShiny,
+        .levelUpLearnset = sLitwickLevelUpLearnset,
     },
 
     [SPECIES_LAMPENT] =
@@ -26215,6 +26332,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_LampentNormal,
         .shinyPalette = sMonPalette_LampentShiny,
+        .levelUpLearnset = sLampentLevelUpLearnset,
     },
 
     [SPECIES_CHANDELURE] =
@@ -26254,6 +26372,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_ChandelureNormal,
         .shinyPalette = sMonPalette_ChandelureShiny,
+        .levelUpLearnset = sChandelureLevelUpLearnset,
     },
 
     [SPECIES_AXEW] =
@@ -26294,6 +26413,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_AxewNormal,
         .shinyPalette = sMonPalette_AxewShiny,
+        .levelUpLearnset = sAxewLevelUpLearnset,
     },
 
     [SPECIES_FRAXURE] =
@@ -26334,6 +26454,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 13,
         .palette = sMonPalette_FraxureNormal,
         .shinyPalette = sMonPalette_FraxureShiny,
+        .levelUpLearnset = sFraxureLevelUpLearnset,
     },
 
     [SPECIES_HAXORUS] =
@@ -26373,6 +26494,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_HaxorusNormal,
         .shinyPalette = sMonPalette_HaxorusShiny,
+        .levelUpLearnset = sHaxorusLevelUpLearnset,
     },
 
     [SPECIES_CUBCHOO] =
@@ -26413,6 +26535,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_CubchooNormal,
         .shinyPalette = sMonPalette_CubchooShiny,
+        .levelUpLearnset = sCubchooLevelUpLearnset,
     },
 
     [SPECIES_BEARTIC] =
@@ -26452,6 +26575,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 5,
         .palette = sMonPalette_BearticNormal,
         .shinyPalette = sMonPalette_BearticShiny,
+        .levelUpLearnset = sBearticLevelUpLearnset,
     },
 
     [SPECIES_CRYOGONAL] =
@@ -26491,6 +26615,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 4,
         .palette = sMonPalette_CryogonalNormal,
         .shinyPalette = sMonPalette_CryogonalShiny,
+        .levelUpLearnset = sCryogonalLevelUpLearnset,
     },
     
     [SPECIES_SHELMET] =
@@ -26531,6 +26656,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 19,
         .palette = sMonPalette_ShelmetNormal,
         .shinyPalette = sMonPalette_ShelmetShiny,
+        .levelUpLearnset = sShelmetLevelUpLearnset,
     },
 
     [SPECIES_ACCELGOR] =
@@ -26569,6 +26695,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 2,
         .palette = sMonPalette_AccelgorNormal,
         .shinyPalette = sMonPalette_AccelgorShiny,
+        .levelUpLearnset = sAccelgorLevelUpLearnset,
     },
 
     [SPECIES_STUNFISK] =
@@ -26609,6 +26736,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 22,
         .palette = sMonPalette_StunfiskNormal,
         .shinyPalette = sMonPalette_StunfiskShiny,
+        .levelUpLearnset = sStunfiskLevelUpLearnset,
     },
 
     [SPECIES_MIENFOO] =
@@ -26650,6 +26778,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_MienfooNormal,
         .shinyPalette = sMonPalette_MienfooShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sMienfooLevelUpLearnset,
     },
 
     [SPECIES_MIENSHAO] =
@@ -26690,6 +26819,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_MienshaoNormal,
         .shinyPalette = sMonPalette_MienshaoShiny,
         .sosCallRate = 3,
+        .levelUpLearnset = sMienshaoLevelUpLearnset,
     },
 
     [SPECIES_DRUDDIGON] =
@@ -26732,6 +26862,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .shinyPalette = sMonPalette_DruddigonShiny,
         .sosCallRate = 3,
         .sosCallAllies = SOS_ALLIES(SPECIES_DRUDDIGON, SPECIES_GOLBAT),
+        .levelUpLearnset = sDruddigonLevelUpLearnset,
     },
 
     [SPECIES_GOLETT] =
@@ -26774,6 +26905,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_GolettNormal,
         .shinyPalette = sMonPalette_GolettShiny,
         .sosCallRate = 15,
+        .levelUpLearnset = sGolettLevelUpLearnset,
     },
 
     [SPECIES_GOLURK] =
@@ -26815,6 +26947,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_GolurkNormal,
         .shinyPalette = sMonPalette_GolurkShiny,
         .sosCallRate = 15,
+        .levelUpLearnset = sGolurkLevelUpLearnset,
     },
 
     [SPECIES_PAWNIARD] =
@@ -26855,6 +26988,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 10,
         .palette = sMonPalette_PawniardNormal,
         .shinyPalette = sMonPalette_PawniardShiny,
+        .levelUpLearnset = sPawniardLevelUpLearnset,
     },
 
     [SPECIES_BISHARP] =
@@ -26897,6 +27031,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .shinyPalette = sMonPalette_BisharpShiny,
         .sosCallRate = 15,
         .sosCallAllies = SOS_ALLIES(SPECIES_PAWNIARD),
+        .levelUpLearnset = sBisharpLevelUpLearnset,
     },
 
     [SPECIES_BOUFFALANT] =
@@ -26936,6 +27071,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_BouffalantNormal,
         .shinyPalette = sMonPalette_BouffalantShiny,
+        .levelUpLearnset = sBouffalantLevelUpLearnset,
     },
 
     [SPECIES_RUFFLET] =
@@ -26977,6 +27113,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_RuffletNormal,
         .shinyPalette = sMonPalette_RuffletShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sRuffletLevelUpLearnset,
     },
 
     [SPECIES_BRAVIARY] =
@@ -27018,6 +27155,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_BraviaryNormal,
         .shinyPalette = sMonPalette_BraviaryShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sBraviaryLevelUpLearnset,
     },
 
     [SPECIES_VULLABY] =
@@ -27059,6 +27197,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_VullabyNormal,
         .shinyPalette = sMonPalette_VullabyShiny,
         .sosCallRate = 9,
+        .levelUpLearnset = sVullabyLevelUpLearnset,
     },
 
     [SPECIES_MANDIBUZZ] =
@@ -27099,6 +27238,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .palette = sMonPalette_MandibuzzNormal,
         .shinyPalette = sMonPalette_MandibuzzShiny,
         .sosCallRate = 6,
+        .levelUpLearnset = sMandibuzzLevelUpLearnset,
     },
 
     [SPECIES_HEATMOR] =
@@ -27138,6 +27278,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 21,
         .palette = sMonPalette_HeatmorNormal,
         .shinyPalette = sMonPalette_HeatmorShiny,
+        .levelUpLearnset = sHeatmorLevelUpLearnset,
     },
 
     [SPECIES_DURANT] =
@@ -27177,6 +27318,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 17,
         .palette = sMonPalette_DurantNormal,
         .shinyPalette = sMonPalette_DurantShiny,
+        .levelUpLearnset = sDurantLevelUpLearnset,
     },
 
     [SPECIES_DEINO] =
@@ -27217,6 +27359,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 14,
         .palette = sMonPalette_DeinoNormal,
         .shinyPalette = sMonPalette_DeinoShiny,
+        .levelUpLearnset = sDeinoLevelUpLearnset,
     },
 
     [SPECIES_ZWEILOUS] =
@@ -27257,6 +27400,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 9,
         .palette = sMonPalette_ZweilousNormal,
         .shinyPalette = sMonPalette_ZweilousShiny,
+        .levelUpLearnset = sZweilousLevelUpLearnset,
     },
 
     [SPECIES_HYDREIGON] =
@@ -27295,6 +27439,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 11,
         .palette = sMonPalette_HydreigonNormal,
         .shinyPalette = sMonPalette_HydreigonShiny,
+        .levelUpLearnset = sHydreigonLevelUpLearnset,
     },
 
     [SPECIES_LARVESTA] =
@@ -27337,6 +27482,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .shinyPalette = sMonPalette_LarvestaShiny,
         .sosCallRate = 3,
         .sosCallAllies = SOS_ALLIES(SPECIES_LARVESTA, SPECIES_VOLCARONA),
+        .levelUpLearnset = sLarvestaLevelUpLearnset,
     },
 
     [SPECIES_VOLCARONA] =
@@ -27377,6 +27523,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 3,
         .palette = sMonPalette_VolcaronaNormal,
         .shinyPalette = sMonPalette_VolcaronaShiny,
+        .levelUpLearnset = sVolcaronaLevelUpLearnset,
     },
 
     [SPECIES_COBALION] =
@@ -27417,6 +27564,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 6,
         .palette = sMonPalette_CobalionNormal,
         .shinyPalette = sMonPalette_CobalionShiny,
+        .levelUpLearnset = sCobalionLevelUpLearnset,
     },
 
     [SPECIES_TERRAKION] =
@@ -27457,6 +27605,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_TerrakionNormal,
         .shinyPalette = sMonPalette_TerrakionShiny,
+        .levelUpLearnset = sTerrakionLevelUpLearnset,
     },
 
     [SPECIES_VIRIZION] =
@@ -27497,6 +27646,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 8,
         .palette = sMonPalette_VirizionNormal,
         .shinyPalette = sMonPalette_VirizionShiny,
+        .levelUpLearnset = sVirizionLevelUpLearnset,
     },
 
     [SPECIES_TORNADUS] =
@@ -27537,6 +27687,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_TornadusNormal,
         .shinyPalette = sMonPalette_TornadusShiny,
+        .levelUpLearnset = sTornadusLevelUpLearnset,
     },
 
     [SPECIES_THUNDURUS] =
@@ -27577,6 +27728,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_ThundurusNormal,
         .shinyPalette = sMonPalette_ThundurusShiny,
+        .levelUpLearnset = sThundurusLevelUpLearnset,
     },
 
     [SPECIES_RESHIRAM] =
@@ -27617,6 +27769,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 7,
         .palette = sMonPalette_ReshiramNormal,
         .shinyPalette = sMonPalette_ReshiramShiny,
+        .levelUpLearnset = sReshiramLevelUpLearnset,
     },
 
     [SPECIES_ZEKROM] =
@@ -27657,6 +27810,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 3,
         .palette = sMonPalette_ZekromNormal,
         .shinyPalette = sMonPalette_ZekromShiny,
+        .levelUpLearnset = sZekromLevelUpLearnset,
     },
 
     [SPECIES_LANDORUS] =
@@ -27697,6 +27851,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 0,
         .palette = sMonPalette_LandorusNormal,
         .shinyPalette = sMonPalette_LandorusShiny,
+        .levelUpLearnset = sLandorusLevelUpLearnset,
     },
 
     [SPECIES_KYUREM] =
@@ -27739,6 +27894,7 @@ const struct SpeciesInfo gSpeciesInfo[NUM_SPECIES + 1] =
         .backPicYOffset = 12,
         .palette = sMonPalette_KyuremNormal,
         .shinyPalette = sMonPalette_KyuremShiny,
+        .levelUpLearnset = sKyuremLevelUpLearnset,
     },
 
     [SPECIES_KELDEO] =
