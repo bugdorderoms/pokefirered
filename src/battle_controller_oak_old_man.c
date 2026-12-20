@@ -323,17 +323,17 @@ static void PrintOakText_LoweringStats(u32 battlerId)
 
 static void PrintOakText_WinEarnsPrizeMoney(u32 battlerId)
 {
-    PrintOakTextWithMainBgDarkened(battlerId, COMPOUND_STRING("Oak: Hm! Excellent!\nIf you win, you earn prize money, and your Pokémon will grow!\n"
+    PrintOakTextWithMainBgDarkened(battlerId, COMPOUND_STRING("Oak: Hm! Excellent!\nIf you win, you earn prize money,\nand your Pokémon will grow!\n"
                                                               "Battle other Trainers and make your Pokémon strong!\p"), 64);
 }
 
 void PrintOakText_HowDisappointing(u32 battlerId)
 {
-    PrintOakTextWithMainBgDarkened(battlerId, COMPOUND_STRING("Oak: Hm…\nHow disappointing…\nIf you win, you earn prize money, and your Pokémon grow."
-                                                              " But if you lose, {B_PLAYER_NAME}, you end up paying prize money…\n"
-                                                              "However, since you had no warning this time, I'll pay for you.\n"
-                                                              "But things won't be this way once you step outside these doors."
-                                                              " That's why you must strengthen your Pokémon by battling wild Pokémon.\p"), 64);
+    PrintOakTextWithMainBgDarkened(battlerId, COMPOUND_STRING("Oak: Hm…\nHow disappointing…\nIf you win, you earn prize money,\nand your Pokémon grow.\n"
+                                                              "But if you lose, {B_PLAYER_NAME},\nyou end up paying prize money…\n"
+                                                              "However, since you had no warning\nthis time, I'll pay for you.\n"
+                                                              "But things won't be this way\nonce you step outside these doors.\n"
+                                                              "That's why you must strengthen your\nPokémon by battling wild Pokémon.\p"), 64);
 }
 
 void PrintOakText_OakNoRunningFromATrainer(u32 battlerId)
@@ -373,7 +373,7 @@ void PrintOakText_KeepAnEyeOnHP(u32 battlerId)
         }
         break;
     case 3:
-        BattleStringExpandPlaceholdersToDisplayedString(COMPOUND_STRING("Oak: Keep your eyes on your Pokémon's HP. It will faint if the HP drops to “0.”\p"));
+        BattleStringExpandPlaceholdersToDisplayedString(COMPOUND_STRING("Oak: Keep your eyes on your\nPokémon's HP. It will faint\nif the HP drops to “0.”\p"));
         BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_OAK_OLD_MAN);
         ++gBattleStruct->simulatedInputState[0];
         break;
@@ -425,7 +425,7 @@ void PrintOakText_ForPetesSake(u32 battlerId)
     case 2:
         BattleStringExpandPlaceholdersToDisplayedString(COMPOUND_STRING("Oak: Oh, for Pete's sake…\nSo pushy, as always.\p{B_PLAYER_NAME}.\p"
                                                                         "You've never had a Pokémon battle before, have you?\n"
-                                                                        "A Pokémon battle is when Trainers pit their Pokémon against each other.\p"));
+                                                                        "A Pokémon battle is when Trainers\npit their Pokémon against\neach other.\p"));
         BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_OAK_OLD_MAN);
         ++gBattleStruct->simulatedInputState[0];
         break;
@@ -454,7 +454,7 @@ void PrintOakText_ForPetesSake(u32 battlerId)
     case 6:
         if (!gPaletteFade.active)
         {
-            BattleStringExpandPlaceholdersToDisplayedString(COMPOUND_STRING("But rather than talking about it, you'll learn more from experience. Try battling and see for yourself.\p"));
+            BattleStringExpandPlaceholdersToDisplayedString(COMPOUND_STRING("But rather than talking about it, you'll learn more from experience.\nTry battling and see for yourself.\p"));
             BattlePutTextOnWindow(gDisplayedStringBattle, B_WIN_OAK_OLD_MAN);
             ++gBattleStruct->simulatedInputState[0];
         }
